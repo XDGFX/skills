@@ -23,6 +23,11 @@ Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
+Then see it working: run the real app (the repo's run skill, else `run`) and drive every path a
+user or operator takes through the change, end to end, as they would. Let timed and scheduled
+behaviour actually fire on the running server. Done when you have watched each path work, or
+named the one you couldn't drive and why. Green tests are not this step.
+
 Once done, call the Skill tool with "code-review" to review the work.
 
 Commit and push the ticket-worktree branch, then open or update its single PR with `Closes #<ticket>`
