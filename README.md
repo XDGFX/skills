@@ -21,9 +21,8 @@ from mattpocock/skills are also carried here.
 /plugin install xdgfx-skills@xdgfx
 ```
 
-`xdgfx-skills` bundles `tracker-sweep`, `ticket-workflow`, `notion-sessions` and `pcb-design`.
-`fusion-gate` is a separate plugin (see below). `fusion-modelling` isn't in a plugin; install it
-with `npx skills`. Neither route installs the forks.
+`xdgfx-skills` bundles all five skills. `fusion-gate` is a separate plugin (see below). Neither
+the plugin nor `npx skills` installs the forks.
 
 ## Install (npx skills)
 

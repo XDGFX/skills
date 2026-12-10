@@ -1,12 +1,13 @@
 {
   "name": "xdgfx-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": { "name": "xdgfx" },
   "description": "Claude Code skills by xdgfx",
   "skills": [
     "./skills/notion-sessions",
     "./skills/tracker-sweep",
     "./skills/ticket-workflow",
-    "./skills/pcb-design"
+    "./skills/pcb-design",
+    "./skills/fusion-modelling"
   ]
 }
