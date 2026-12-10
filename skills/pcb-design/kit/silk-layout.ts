@@ -14,7 +14,7 @@ export const OUTLINE_GAP = 0.1
 /** How far a designator may stand from its part's pads and outline, mm. */
 export const NEAR = 2.5
 const TAG = "silk:"
-const HATCH_W = 0.1
+const HATCH_W = 0.15 // silk.tsx's letter stroke; kept here so the CLI loads no React
 
 export type SilkTextTag = { text: string; role: string; layer: string; box: Box }
 type Owner = { name: string; layer: string; segs: Seg[]; box: Box }
