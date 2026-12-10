@@ -1,13 +1,14 @@
 import { Fragment } from "react"
 import { PLEX_MONO, PLEX_MONO_GLYPHS } from "./silk-font.generated"
+import { glyphStrokes } from "./silk-glyph"
 
 // House-style silkscreen: IBM Plex Mono 500, upper case, set lower-left, as on printed parts
 // (docs/reference/part-design-language.md). tscircuit exports silkscreen as strokes only, so
-// every filled shape is drawn as overlapping scanlines.
+// every filled shape is drawn as overlapping strokes, none narrower than JLC's 0.15 mm line.
 
-const HATCH_W = 0.1 // stroke width, mm
-const HATCH_PITCH = 0.07 // scanline spacing, mm; under the stroke width so lines merge
 export const RULE_W = 0.15 // furniture line width, mm: JLC's minimum silk line
+export const HATCH_W = RULE_W // fill stroke width, mm: letters, dots and tabs
+const HATCH_PITCH = 0.07 // scanline spacing, mm; under the stroke width so lines merge
 const DASH = [0.6, 0.45] as const // a dashed line's mark and gap, mm: an alternative use or part
 
 type Pt = { x: number; y: number }
@@ -19,7 +20,10 @@ function hatch(ring: Pt[], w = HATCH_W, pitch = HATCH_PITCH): [Pt, Pt][] {
   const lo = Math.min(...ys) + w / 2
   const hi = Math.max(...ys) - w / 2
   const out: [Pt, Pt][] = []
-  for (let y = lo; y <= hi + 1e-9; y += pitch) {
+  // Thinner than a stroke: one line through the middle.
+  const rows = lo <= hi ? [] : [(lo + hi) / 2]
+  for (let y = lo; y <= hi + 1e-9; y += pitch) rows.push(y)
+  for (const y of rows) {
     const xs: number[] = []
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i]
@@ -160,7 +164,26 @@ export const PartRegion = ({ part, x0, y0, x1, y1 }: { part: string; x0: number;
   <SilkTag text={part} role="region" layer="top" pts={[{ x: x0, y: y0 }, { x: x1, y: y1 }]} />
 )
 
-export const SilkText = ({ text, x, y, cap, align = "left", layer = "top", rotation = 0, tracking = 0, role }: SilkTextProps) => {
+/** One glyph's strokes at a cap height, set at the origin, cached: a board sets the same few. */
+const glyphCache = new Map<string, [Pt, Pt][]>()
+function glyph(ch: string, cap: number): [Pt, Pt][] {
+  const key = `${ch}@${cap}`
+  let segs = glyphCache.get(key)
+  if (!segs) {
+    const scale = cap / PLEX_MONO.capHeight
+    const rings = (PLEX_MONO_GLYPHS[ch] ?? []).map((flat) => {
+      const ring: Pt[] = []
+      for (let k = 0; k < flat.length; k += 2) ring.push({ x: flat[k] * scale, y: flat[k + 1] * scale })
+      return ring
+    })
+    segs = glyphStrokes(rings, HATCH_W)
+    glyphCache.set(key, segs)
+  }
+  return segs
+}
+
+/** A line of house-font text as strokes HATCH_W wide, board mm. */
+export function silkTextSegments({ text, x, y, cap, align = "left", layer = "top", rotation = 0, tracking = 0 }: SilkTextProps): [Pt, Pt][] {
   const scale = cap / PLEX_MONO.capHeight
   const startX = align === "centre" ? -silkTextWidth(text, cap) / 2 : 0
   // Read from the bottom, text runs towards -x on the board.
@@ -174,14 +197,15 @@ export const SilkText = ({ text, x, y, cap, align = "left", layer = "top", rotat
     if (ch !== " " && !PLEX_MONO_GLYPHS[ch]) {
       throw new Error(`SilkText: no glyph for "${ch}" in "${text}". Add it to CHARSET in scripts/silk_font.py.`)
     }
-    for (const flat of PLEX_MONO_GLYPHS[ch] ?? []) {
-      const ring: Pt[] = []
-      for (let k = 0; k < flat.length; k += 2) {
-        ring.push({ x: startX + i * (PLEX_MONO.advance * scale + tracking) + flat[k] * scale, y: flat[k + 1] * scale })
-      }
-      for (const [a, b] of hatch(ring)) segments.push([place(a), place(b)])
-    }
+    const dx = startX + i * (PLEX_MONO.advance * scale + tracking)
+    for (const [a, b] of glyph(ch, cap)) segments.push([place({ x: a.x + dx, y: a.y }), place({ x: b.x + dx, y: b.y })])
   })
+  return segments
+}
+
+export const SilkText = (props: SilkTextProps) => {
+  const { text, layer = "top", role } = props
+  const segments = silkTextSegments(props)
   return (
     <>
       <Lines segments={segments} layer={layer} width={HATCH_W} />
@@ -273,7 +297,7 @@ function flatTab({ text, x, y, w, h, cap, r = 0.35, tracking = 0, layer = "top" 
   const tab = [...corner(x + hw, y - hh, 270), ...corner(x + hw, y + hh, 0), ...corner(x - hw, y + hh, 90), ...corner(x - hw, y - hh, 180)]
   // The letters sit inside the tab with a rim of ink between them and its edge at least JLC's
   // 0.15 mm line; a letter past the edge would turn to ink, as the knockout is even-odd.
-  const m = KNOCK_GROW + HATCH_W / 2 + 0.15
+  const m = KNOCK_GROW + 0.2 // 0.15 mm of ink, and 0.05 to spare
   const inner = [x - w / 2 + m, x + w / 2 - m, y - h / 2 + m, y + h / 2 - m]
   const [lx, ly] = [letters.flat().map((p) => p.x), letters.flat().map((p) => p.y)]
   if (Math.min(...lx) < inner[0] || Math.max(...lx) > inner[1] || Math.min(...ly) < inner[2] || Math.max(...ly) > inner[3])

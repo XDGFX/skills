@@ -14,9 +14,10 @@ the change and nothing else.
 |---|---|
 | `chamfer` | `chamferLines`, `chamferPath`: 45° chamfers (legs 2 × width), concentric on buses. `squareBends(circuitJson)` lists bends of 90° or tighter, for a test. |
 | `clearance` | `checkUnderModules(json, modules, typeOf, { socket, margin })`: tall parts outside a socketed module's outline. `checkBetweenParts`: bodies apart at datasheet maximum. `moduleBox`, `holesByPart`. |
-| `silk` | Silk components: `SilkText` (house font, `tracking`), `SilkStrokes`, `SilkPath` (`layer`, `minRun`), `KnockoutTab`, `DatumRing`, `silkTextInset`. Filled glyphs as 0.1 mm scanlines. |
+| `silk` | Silk components: `SilkText` (house font, `tracking`), `SilkStrokes`, `SilkPath` (`layer`, `minRun`), `KnockoutTab`, `DatumRing`, `silkTextInset`, `silkTextSegments`. Letters, dots and tabs are filled with `HATCH_W` (0.15 mm) strokes. |
+| `silk-glyph` | `glyphStrokes(rings, w)`: fills a glyph with strokes `w` wide, true to its outline where it is a stroke thick and grown to `w` down the middle where thinner. |
 | `silk-font` | IBM Plex Mono 500, outlined into filled polygons. Regenerate it with `scripts/silk_font.py` after widening its `CHARSET`. |
-| `silk-check` | `checkSilk(circuit, { footprints, layers, padClearance = 0.15, edgeClearance = 0.3 })`: silk off copper, holes, bare copper and the edge, every primitive included. CLI: `[circuit.json] [top\|bottom]`. |
+| `silk-check` | `checkSilk(circuit, { waive, layers, padClearance = 0.15, edgeClearance = 0.3 })`: every stroke at least `MIN_LINE` (0.15 mm) wide and off copper, holes, bare copper and the edge, footprint outlines included. `waive` maps a designator to the reason its footprint silk goes unchecked; the report returns `waived`. CLI: `[circuit.json] [top\|bottom]`. |
 | `silk-layout` | `checkLayout`: each hand-fitted part named once and beside itself, no duplicate text, nothing over another part. CLI: `[circuit.json] [board.tsx]`. |
 | `silk-back` | `checkBackText(circuit, expected)`: the back's text held verbatim. |
 | `simulate` | `simulate(check, boardDir)` runs the board's pinned `tsci simulate` on a `checks/*.circuit.tsx` and returns probe traces. Also `samples`, `at`, `si`. |
