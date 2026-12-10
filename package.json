@@ -1,0 +1,40 @@
+{
+  "name": "@xdgfx/pcb-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared tscircuit helpers and fab scripts from the pcb-design skill. Boards import the .ts/.tsx sources directly.",
+  "files": [
+    "skills/pcb-design/kit",
+    "skills/pcb-design/scripts"
+  ],
+  "exports": {
+    "./chamfer": "./skills/pcb-design/kit/chamfer.ts",
+    "./clearance": "./skills/pcb-design/kit/clearance.ts",
+    "./silk": "./skills/pcb-design/kit/silk.tsx",
+    "./silk-back": "./skills/pcb-design/kit/silk-back.ts",
+    "./silk-check": "./skills/pcb-design/kit/silk-check.ts",
+    "./silk-font": "./skills/pcb-design/kit/silk-font.generated.ts",
+    "./silk-layout": "./skills/pcb-design/kit/silk-layout.ts",
+    "./simulate": "./skills/pcb-design/kit/simulate.ts",
+    "./spice-models": "./skills/pcb-design/kit/spice-models.ts"
+  },
+  "typesVersions": {
+    "*": {
+      "silk-font": ["skills/pcb-design/kit/silk-font.generated.ts"],
+      "*": ["skills/pcb-design/kit/*"]
+    }
+  },
+  "scripts": {
+    "test": "bun test skills/pcb-design/kit"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0",
+    "tscircuit": "^0.0.3133"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "@types/react": "^19.3.0",
+    "tscircuit": "^0.0.3133",
+    "typescript": "^5.0.0"
+  }
+}

@@ -31,6 +31,23 @@ holes and repeats as features, assemblies held by the joints the real thing has,
 from Fusion's library instead of modelled. Carries the Fusion API call behind each tool, and a blind
 review in which a second agent reads the finished model without knowing what the part is.
 
+### pcb-design
+
+Design, review and order a PCB in tscircuit in six stages, each ending on a check you can see:
+requirements traced to what was asked for, parts checked at their datasheet worst case,
+headless SPICE checks at both temperature corners, hand-routed layout with fit and silk held in
+tests, fresh-agent design reviews, and a buyer review of the cart. It sits on top of the
+`tscircuit` skill and overrides it on autorouting, DRC and fab export. Each repo keeps a short
+project brief (supplies, temperatures, suppliers, house rules) that the stages check against.
+
+It also carries the shared board helpers as the only copy: chamfered routing, fit and silk
+checks, a stroke font, the simulation runner, and Gerber and assembly post-processing. Boards
+depend on them through this repo:
+
+```json
+"@xdgfx/pcb-kit": "github:XDGFX/skills#<sha>"
+```
+
 ### fusion-gate (plugin)
 
 Lets several agents share one Fusion. A hook on every `mcp__fusion360__*` call asks a small lock

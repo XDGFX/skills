@@ -6,6 +6,7 @@
   "skills": [
     "./skills/notion-sessions",
     "./skills/tracker-sweep",
-    "./skills/ticket-workflow"
+    "./skills/ticket-workflow",
+    "./skills/pcb-design"
   ]
 }
