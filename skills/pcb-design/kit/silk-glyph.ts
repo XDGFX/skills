@@ -13,7 +13,10 @@ type Edge = [Pt, Pt]
 
 const STEP = 0.005 // sample spacing along a scanline, mm
 const RIDGE_PITCH = 0.02 // scanline spacing when tracing the middle of thin parts, mm
-const FILL_PITCH = 0.05 // scanline spacing when filling thick parts, mm; well under a stroke
+const FILL_PITCH = 0.07 // scanline spacing when filling thick parts, mm; under a stroke
+// Middle lines are traced until the glyph is this much more than a stroke from its outline, mm:
+// the fill's scanlines can slip through a band of centres narrower than twice their pitch.
+const RIDGE_UNTIL = FILL_PITCH
 const SIMPLIFY = 0.002 // how far a traced middle line may be straightened, mm
 // A medial point is kept when its two nearest boundary points lie at least this far apart, seen
 // from it (cos 120°): opposite sides of a stroke, or a tip sharper than 60°, but not a corner.
@@ -141,7 +144,8 @@ function pass(edges: Edge[], r: number): Seg[] {
         }
         const m = { x: (p + q) / 2, y }
         // Nearer the outline than half a stroke is a tip running out, not a stroke to grow.
-        if (D(m.x, y) < r / 2) continue
+        const dm = D(m.x, y)
+        if (dm < r / 2 || dm > r + RIDGE_UNTIL) continue
         const fl = nearest(edges, { x: Math.max(a, m.x - h), y }).f
         const fr = nearest(edges, { x: Math.min(b, m.x + h), y }).f
         const [vl, vr] = [{ x: fl.x - m.x, y: fl.y - m.y }, { x: fr.x - m.x, y: fr.y - m.y }]

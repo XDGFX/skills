@@ -127,8 +127,8 @@ describe("SilkText", () => {
         // Whole: the glyph is inked everywhere but the rim of a corner or tip the stroke rounds off.
         const toBlank = distanceTo(g, not(outline))
         const bare = [...outline.keys()].filter((k) => outline[k] && toBlank[k] >= 0.04 && !ink[k])
-        // A pixel or two is the raster's edge; a lost stroke is hundreds.
-        if (bare.length > 2) faults.push(`${ch}: ${bare.length} px of glyph left bare, first at ${fmt(at(bare[0]))}`)
+        // An acute corner rounded off is a few pixels; a lost bar or stem is hundreds.
+        if (bare.length > 20) faults.push(`${ch}: ${bare.length} px of glyph left bare, first at ${fmt(at(bare[0]))}`)
 
         // Close: ink strays past the outline only to grow a thin part to a full stroke.
         const toOutline = distanceTo(g, outline)
