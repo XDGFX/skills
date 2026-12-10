@@ -2,6 +2,18 @@
 
 A collection of Claude Code skills.
 
+| Skill | What it's for |
+| --- | --- |
+| [`tracker-sweep`](#tracker-sweep) | Audit a GitHub issue tracker and apply the approved fixes |
+| [`ticket-workflow`](#ticket-workflow) | Claim, build, merge and close a GitHub Issues ticket |
+| [`notion-sessions`](#notion-sessions) | Read and write a Notion work journal of session notes |
+| [`pcb-design`](#pcb-design) | Design, review and order a PCB in tscircuit |
+| [`fusion-modelling`](#fusion-modelling) | Build Autodesk Fusion models that can be edited by hand |
+| [`fusion-gate`](#fusion-gate-plugin) (plugin) | Let several agents share one Fusion |
+
+[Forks](#forks) of `implement`, `improve-codebase-architecture` and `setup-matt-pocock-skills`
+from mattpocock/skills are also carried here.
+
 ## Install (Claude Code)
 
 ```
@@ -9,18 +21,29 @@ A collection of Claude Code skills.
 /plugin install xdgfx-skills@xdgfx
 ```
 
+`xdgfx-skills` bundles `tracker-sweep`, `ticket-workflow`, `notion-sessions` and `pcb-design`.
+`fusion-gate` is a separate plugin (see below). `fusion-modelling` isn't in a plugin; install it
+with `npx skills`. Neither route installs the forks.
+
 ## Install (npx skills)
+
+Pick from every skill in the repo:
+
+```bash
+npx skills add xdgfx/skills
+```
+
+Or install one by name:
 
 ```bash
 npx skills add xdgfx/skills@tracker-sweep
+npx skills add xdgfx/skills@ticket-workflow
+npx skills add xdgfx/skills@notion-sessions
+npx skills add xdgfx/skills@pcb-design
+npx skills add xdgfx/skills@fusion-modelling
 ```
 
 ## Skills
-
-### Moved: wireviz and pipeviz
-
-Both were replaced by one `ferrule` skill, which lives with the renderer in
-[XDGFX/ferrule](https://github.com/XDGFX/ferrule) (`skills/ferrule`): `npx skills add xdgfx/ferrule@ferrule`.
 
 ### fusion-modelling
 
@@ -117,6 +140,22 @@ assignee is the lock and a claim comment breaks ties, one worktree branch per ti
 merge and clean-up, and closing on delivery, including into integration branches. Sits on top of
 the `docs/agents/issue-tracker.md` that mattpocock/skills' `setup-matt-pocock-skills` writes.
 
+### notion-sessions
+
+Read and write a Notion work journal: a Sessions database of dated work notes, and project pages
+under a Projects parent. Recalls earlier sessions without asking, but asks before logging anything
+it wasn't told to. Notes get a fixed shape (outcome, decisions, open questions, next), and
+decisions can be logged against a project page. Triggers: `/notion-sessions`, `/log-session`.
+
+It is tied to one workspace: `references/workspace-map.md` holds the database ID, schema, the
+closed tag and project vocabularies, and an index of known pages. Fork it and rewrite that map
+to use it with your own Notion. The skill keeps the map current as pages and tags turn up.
+
+### Moved: wireviz and pipeviz
+
+Both were replaced by one `ferrule` skill, which lives with the renderer in
+[XDGFX/ferrule](https://github.com/XDGFX/ferrule) (`skills/ferrule`): `npx skills add xdgfx/ferrule@ferrule`.
+
 ## Forks
 
 `forks/` holds third-party skills carried with local changes, each with its upstream licence and
@@ -124,6 +163,9 @@ an `UPSTREAM` file naming the commit it is based on. `forks/upstream-sync.sh che
 upstream commits not yet taken in; `merge <fork>` three-way merges them. Forks are not part of
 the plugin.
 
+- `implement` from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): claims the
+  ticket through `ticket-workflow`, works in the ticket's own worktree, finishes on a single PR,
+  and runs the real app to watch the change work before review.
 - `improve-codebase-architecture` from [mattpocock/skills](https://github.com/mattpocock/skills)
   (MIT): the report is built from a filled template with dark mode and before/after cards.
 - `setup-matt-pocock-skills` from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT):

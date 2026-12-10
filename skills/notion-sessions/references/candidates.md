@@ -7,3 +7,4 @@ Tally of pages/projects encountered but not (yet) in `workspace-map.md`. One lin
 Statuses: `pending` (tallying), `added` (moved to map — prune on sight), `declined` (the user said no — never re-ask, prune when old).
 
 - [pending] External Camera System Design — 35fd0d51-fde9-81ff-a5f5-e6547600e789 — hailey — hits: 1 — last: 2026-07-26
+- Photo Library | f030ff8d-1556-4e52-90ec-5093370fbeef | general | 1 | 2026-12-01
