@@ -22,14 +22,14 @@ terms). Follow those rules and don't re-ask them. If the project names no profil
 
 ## How to interview
 
-- **Evidence first.** Before asking anything, read what the project already holds: profile,
-  statements, payslips, past decisions. Ask the person to *confirm* what the files say. Never
-  make them recite it.
+- **Evidence first.** Read what the project already holds (profile, statements, payslips,
+  decisions) and ask the person only to *confirm* what the files say.
 - **Batches.** Ask three to five questions, then end the turn and wait. Use multiple-choice
   questions where the answer is a choice. Free text is for plans and feelings.
 - **Their words.** Record answers close to how they were said, dated. A goal in the person's own
   words beats a tidied one.
-- **No advice mid-interview.** Gather first. Recommendations come from `finance-review`.
+- **Gather, then recommend.** The interview only records. Note any advice that occurs to you
+  under Open questions for `finance-review`.
 
 ## 1. Prepare
 
@@ -44,6 +44,8 @@ Household and dependants; where they live now and expect to live (each country w
 residency, assets, pensions, citizenship); housing plans (rent, buy, where, when); career and
 working pattern; when they'd like to work less or stop; health only so far as it bears on
 insurance or horizon.
+
+Done when each country with ties has its ties listed and each plan has a rough date.
 
 ## 3. Cash flow
 
@@ -111,6 +113,8 @@ Done when there's a gap list. Each gap is one line with a next step. Fixing the 
 - Platforms or institutions they distrust or prefer.
 - How often they want reviews, and how they want reminders.
 
+Done when each of the four has an answer.
+
 ## 8. Write-up
 
 1. Update the profile with dated sections: **Life plans**, **Cash flow**, **Goals**, **Risk**
@@ -119,6 +123,5 @@ Done when there's a gap list. Each gap is one line with a next step. Fixing the 
 2. Record a decision, "Fact-find YYYY-MM-DD", holding the risk level, target allocation and crash
    rule, and why.
 3. Show the person a one-screen summary and ask: "Is this you?" Correct until they say yes.
-4. Log the session, then commit and push, following the project's rules.
 
 Done when the person has confirmed the summary and the profile and decision are committed.

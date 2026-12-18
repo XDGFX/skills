@@ -25,8 +25,9 @@ rate wasn't published that day.
 Read the project's `AGENTS.md` first. It names where the profile, decisions, evidence, tax-year
 workings and jurisdiction research live; which exchange-rate source to use; and any standing
 rules. Follow them. Every figure cites its evidence, or is marked _estimate_ with its method.
-If the profile has no **Goals** and **Risk** sections, stop and run `finance-fact-find` first:
-a review without them is an audit, not a plan.
+The profile's **Goals** and **Risk** sections are what the review measures against. If either
+is missing, stop and ask the person to run `/finance-fact-find` first: without them, a review is
+an audit, not a plan.
 
 ## 1. Check-in
 
@@ -41,7 +42,8 @@ Then read the latest review in `reviews/` and mark each of its actions **done**,
 review.
 
 Done when the person has answered, every previous action has a status, and due decisions are
-listed. If the answers change goals or risk, re-run those sections of `finance-fact-find` first.
+listed. If the answers change goals or risk, ask the person to re-run those sections with
+`/finance-fact-find` before going on.
 
 ## 2. Valuations
 
@@ -113,13 +115,17 @@ answer. Cover cash (the emergency fund in months of essential spend, rates again
 best), investing (new money, the allocation), retirement saving, debts, and big purchases ahead.
 Research anything new from primary sources.
 
+Done when every goal has a status (on or off track) and a next step.
+
 ## 7. Protection and estate (full, baseline; event if relevant)
 
 Work through the gap list in the profile's **Protection and estate**. For insurance, give the
 need in money (for example income protection at a share of salary), what's held, and the gap.
 For each estate gap (will, power of attorney, beneficiary nominations, cross-border assets),
-give the next step and who must sign or witness it. Only the person can sign, witness or buy a
-policy, so those become actions with dates.
+give the next step and who must sign or witness it. The person signs, witnesses and buys, so each
+of those becomes an action with a date.
+
+Done when every gap on the list has a next step and a date, or is closed.
 
 ## 8. Rules and red team
 
@@ -144,7 +150,6 @@ _estimate_) and a due date, ranked by money. Then:
 - Present the actions. The person accepts, changes or rejects each one. An accepted action that
   sets policy becomes a decision.
 - Update the profile to match the snapshot, and add any deadlines the project tracks.
-- Log the session, then commit and push.
 
-Done when the review, CSV rows, profile and log are committed and every action has the person's
+Done when the review, CSV rows and profile are committed and every action has the person's
 answer.

@@ -41,8 +41,8 @@ Done when every income source, deduction, offset and disclosure the person could
 
 Find each document in the inbox (file it first), the evidence store and email. Send the person
 one **fetch list** for the rest, including the tax authority's pre-filled data, and wait. Allow
-time before the deadline for slow overseas documents. If one can't arrive in time, plan to lodge
-on the best evidence and amend later. Never lodge late to wait for it.
+time before the deadline for slow overseas documents. The deadline always wins: if a document
+can't arrive in time, lodge on the best evidence and amend once it comes.
 
 Done when every checklist line is **have**, or is an accepted _estimate_ with an amend-later
 note.
@@ -65,6 +65,8 @@ amount at stake. A low-confidence position on a material amount gets one of thre
 safer position, a disclosure, or a private ruling request, with the reason. Record new positions
 as decisions.
 
+Done when every judgement call in the workpaper has a position, a source and a confidence.
+
 ## 6. Red team
 
 Hand the workpaper and evidence paths to a **fresh subagent** told to break it. Its brief:
@@ -79,6 +81,8 @@ Done when every finding is fixed or answered.
 Give the person a label-by-label entry sheet for the online form. They enter and lodge it. File
 the lodgement receipt in the evidence store, and record the receipt reference and date in
 `return.md`. Compare the expected result with any tax set-aside, and set an action for the gap.
+
+Done when the receipt is filed and its reference is in `return.md`.
 
 ## 8. After assessment
 
