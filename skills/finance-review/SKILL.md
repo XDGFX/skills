@@ -144,12 +144,35 @@ reviews compare: **Summary** (eight lines at most), **Check-in**, **Snapshot**, 
 last review**, **Goals**, **Tax**, **Costs**, **Plan**, **Protection and estate**, **Rules**,
 **Actions**, **Fetch list**, **Open questions**.
 
+Keep the shapes fixed too, so a script can render any review as a page:
+
+- **Snapshot** gives step 3's parts their own `###` headings: **Split** (one table each for type,
+  currency and provider, with a **Share** column), **Protection** (columns firm, held, limit,
+  flag) and **Allocation** (a table whose growth row starts with "Growth" and ends with its share).
+- **Goals** is a table with a **Status** column that opens with the status in bold.
+- **Actions** is a numbered list, each item opening with the action in bold.
+- Under the title, a `review-page` block records what the prose leaves loose: the growth range
+  from the profile's **Risk**, where the plan takes growth (if it moves it), and each action's
+  answer in list order, one of `proposed`, `accepted`, `changed`, `done`, `partly`, `deferred`,
+  `rejected`:
+
+  ```
+  <!-- review-page
+  band: 70-90
+  target: 82
+  actions: changed, accepted, rejected
+  -->
+  ```
+
 Each action is one line: what, why, the money involved over the next 12 months (a figure or
 _estimate_) and a due date, ranked by money. Then:
 
-- Present the actions. The person accepts, changes or rejects each one. An accepted action that
-  sets policy becomes a decision.
+- Present the actions, each `proposed` in the block. The person accepts, changes or rejects each
+  one; record the answer in the item and in the block. An accepted action that sets policy
+  becomes a decision.
 - Update the profile to match the snapshot, and add any deadlines the project tracks.
+- If the planning contract names a script that renders the review as a page, run it after the
+  final commit and show the page to the person.
 
-Done when the review, CSV rows and profile are committed and every action has the person's
-answer.
+Done when the review, CSV rows and profile are committed, every action has the person's answer
+in both places, and any page the contract names is rendered.
