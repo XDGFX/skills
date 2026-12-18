@@ -11,6 +11,14 @@ A collection of Claude Code skills.
 | [`fusion-modelling`](#fusion-modelling) | Build Autodesk Fusion models that can be edited by hand |
 | [`fusion-gate`](#fusion-gate-plugin) (plugin) | Let several agents share one Fusion |
 
+**Personal finance**: three skills that together stand in for a planner and a tax agent.
+
+| Skill | When |
+| --- | --- |
+| [`finance-fact-find`](#personal-finance) | Once at the start, every three years, and after a life event: goals, risk, protection and estate |
+| [`finance-review`](#personal-finance) | Yearly after the tax year ends, a lighter half-year check, and after a life event |
+| [`finance-tax-return`](#personal-finance) | Each tax return, one jurisdiction and year at a time |
+
 [Forks](#forks) of `implement`, `improve-codebase-architecture` and `setup-matt-pocock-skills`
 from mattpocock/skills are also carried here.
 
@@ -21,7 +29,7 @@ from mattpocock/skills are also carried here.
 /plugin install xdgfx-skills@xdgfx
 ```
 
-`xdgfx-skills` bundles all five skills. `fusion-gate` is a separate plugin (see below). Neither
+`xdgfx-skills` bundles all eight skills. `fusion-gate` is a separate plugin (see below). Neither
 the plugin nor `npx skills` installs the forks.
 
 ## Install (npx skills)
@@ -40,6 +48,9 @@ npx skills add xdgfx/skills@ticket-workflow
 npx skills add xdgfx/skills@notion-sessions
 npx skills add xdgfx/skills@pcb-design
 npx skills add xdgfx/skills@fusion-modelling
+npx skills add xdgfx/skills@finance-fact-find
+npx skills add xdgfx/skills@finance-review
+npx skills add xdgfx/skills@finance-tax-return
 ```
 
 ## Skills
@@ -149,6 +160,26 @@ decisions can be logged against a project page. Triggers: `/notion-sessions`, `/
 It is tied to one workspace: `references/workspace-map.md` holds the database ID, schema, the
 closed tag and project vocabularies, and an index of known pages. Fork it and rewrite that map
 to use it with your own Notion. The skill keeps the map current as pages and tags turn up.
+
+### Personal finance
+
+`finance-fact-find`, `finance-review` and `finance-tax-return` run your own finances the way a
+paid planner and tax agent would, from a private repo of evidence and workings. All three are
+user-invoked (`/finance-…`) and hold no personal or country-specific facts. They read the
+project's `AGENTS.md` for the **planning contract**: where the profile, decisions, evidence,
+tax-year workings and jurisdiction research live, and any standing rules.
+
+- **`finance-fact-find`**: the onboarding interview, a few questions at a time. Covers life
+  plans, cash flow from real statements, goals (amount, date, priority), risk, protection and
+  estate. Risk is measured three ways, following FCA FG11/05: willingness through a ten-question
+  questionnaire, capacity for loss from the numbers, and past behaviour. The result is a risk
+  level, a target allocation and a crash rule.
+- **`finance-review`**: the annual meeting. A check-in, valuations with a fetch list, net worth
+  and allocation drift, tax, costs, goals, protection and estate. It ends in if-then rules and
+  actions the person decides, after a fresh subagent has red-teamed the draft.
+- **`finance-tax-return`**: one return, prepared as a careful agent would. An evidence checklist,
+  a sourced label-by-label workpaper, a position with confidence for each judgement call, a
+  red-team check, and an entry sheet for self-lodging.
 
 ### Moved: wireviz and pipeviz
 
