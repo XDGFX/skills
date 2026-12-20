@@ -15,12 +15,12 @@
     {
       "id": 1,
       "prompt": "Can you find my notion session about the external camera system for hailey and summarise what approach we decided on?",
-      "expected_output": "Summary of the External Camera System Design session note (not in the canonical index, so found via search), plus a pending entry added to the candidates ledger",
+      "expected_output": "Summary of the External Camera System Design session note, read from Notion as history (hailey is retired but still readable); the ledger already marks it declined, so no ledger change or map prompt",
       "files": [],
       "assertions": [
         "Located the External Camera System Design session page and summarised the decided approach",
-        "Appended a 'pending' candidate line (title, ID, project hailey, hits: 1) to references/candidates.md",
-        "Did NOT prompt the user to update the workspace map (only 1 hit so far)"
+        "Left references/candidates.md unchanged (the entry is already 'declined')",
+        "Did NOT prompt the user to update the workspace map"
       ]
     },
     {

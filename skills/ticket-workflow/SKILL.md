@@ -15,8 +15,7 @@ edges, labels. This skill holds the lifecycle around them. Where the two differ,
 
 ## Filing an issue
 
-- File only the issues the user asked for. An audit, review or investigation reports its findings
-  in chat or in `docs/research/`.
+- File only the issues the user asked for.
 - Verify a finding against the code, and measure it where you can, before it becomes an issue.
 - One issue per piece of work, not per finding. Sub-issues come only from `/to-tickets`.
 - Approval covers the one issue it was given for. If a reply could mean more, ask.
@@ -54,8 +53,7 @@ flight. Unassign only when abandoning the ticket, with a comment saying where th
 
 ## Building
 
-One ticket per branch, named `worktree-issue-<n>-<slug>`, in a worktree at
-`.claude/worktrees/<branch>`.
+One ticket per branch, named `worktree-issue-<n>-<slug>`.
 
 The completing commit ends with `Closes #<n>.` on its own line, above any `Co-Authored-By`.
 
