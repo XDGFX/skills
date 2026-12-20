@@ -1,11 +1,9 @@
 ---
 name: fusion-modelling
 description: >
-    Model in Autodesk Fusion the way a disciplined person would, so the result can be opened, read
-    and changed by hand. Use when writing or changing a script that builds a Fusion design, when
-    building or editing a part or an assembly through the Fusion MCP, when adding joints,
-    fasteners or bought-in parts, or when reviewing a Fusion model's sketches, parameters,
-    joints or timeline.
+    Model in Autodesk Fusion so a person can open, read and change the result by hand. Use when
+    building or changing a Fusion part or assembly, by script or through the Fusion MCP,
+    including joints, fasteners and bought-in parts, or when reviewing a Fusion model.
 ---
 
 # fusion-modelling
@@ -24,10 +22,8 @@ tool and the places the API behaves differently from the UI.
 
 - **Search first.** Look through the existing models and scripts for the part, or one close to
   it, before building anything new.
-- **One Fusion writer at a time.** Parallel subagents pay off for offline work: review,
-  research, reading scripts. Parallel writers into Fusion never have; run a second only in
-  documents of its own, declared to the gate. Other agents share Fusion through that gate
-  (`API.md`, Calling Fusion): activate your own document before changing anything.
+- **One Fusion writer at a time**; parallel subagents only for offline work (review, research,
+  reading scripts). Sharing Fusion goes through the gate: `API.md`, The gate.
 - **Calls are short, idempotent and scoped**, and a timeout means the script is still running:
   `API.md`, Calling Fusion.
 - **Save after each stage, and restart Fusion between long rounds**: its memory grows over
@@ -37,6 +33,9 @@ tool and the places the API behaves differently from the UI.
 - **Check orientation before showing a part** that carries text or a directional pattern: take
   a labelled screenshot of each face that carries it, and check it reads the right way round and
   faces the right way.
+- **Save only documents the work created.** Before making a document, look for one of that name
+  in the project. If it is there and is not this script's own earlier output, stop and ask for a
+  name.
 
 ## Structure
 
@@ -47,8 +46,8 @@ tool and the places the API behaves differently from the UI.
    for something with no datum, such as a piece of furniture.
 3. **The timeline reads logically.** Anything appears before what depends on it, and related
    features sit together in a named group, left expanded so the whole timeline is in view.
-   There is no fixed order of stages, with one exception: fillets and chamfers come after the geometry they round, and nothing references
-   what they produce.
+   Fillets and chamfers come after the geometry they round, and nothing references what they
+   produce.
 4. **One idea per sketch and per feature.** A body, a hook and a row of holes are three sketches
    and three features, so changing the hook touches only the hook. Draw a compound outline only
    when the shape really is one thing.
@@ -98,9 +97,12 @@ tool and the places the API behaves differently from the UI.
 14. **Fastener holes are hole features**, placed by a sketch point. **Repeats are pattern or
     mirror features.** Sketch geometry is for shapes no feature makes, such as a nut pocket.
 15. **Name everything**: sketches, planes, features, bodies and groups, by what they are for.
-16. **Edit, don't redraw.** When changing an existing model by hand or through the MCP, change
-    the sketch that is there. Later features hang off its geometry. A document its script owns
-    is the exception: rule 25.
+16. **Edit, don't redraw or rebuild, what a person has touched.** When changing an existing
+    model by hand or through the MCP, change the sketch, joint or part that is there: later
+    features hang off its geometry, and deleting every occurrence and joint to place them again
+    throws away whatever the user adjusted by hand. A document a script owns outright, which
+    nobody edits by hand, is changed in its script and rebuilt: the script wipes the timeline in
+    one step (`API.md`, Assemblies) and builds it again.
 17. **A yellow warning in the timeline is a failure**, the same as a red one. So is an error
     from the API: find what it objects to and fix that. Catch it only to roll back, report or
     re-raise; an error swallowed so the script carries on is a hidden failure.
@@ -141,19 +143,8 @@ scattering.
 24. **The assembly holds no sizes of its own.** A length that belongs to a part is read from
     that part. A value that exists only in the assembly, such as a pose, is a named parameter
     there or the joint's own drive value.
-25. **Edit, don't rebuild, what a person has touched.** Changing a hand-edited assembly changes
-    the joint or the part that is there. Deleting every occurrence and joint to place them again
-    throws away whatever the user adjusted by hand. A document a script owns outright, which
-    nobody edits by hand, is changed in its script and rebuilt: the script wipes the timeline in
-    one step (`API.md`, Assemblies) and builds it again.
-26. **Name every occurrence and joint** for what it is: `left actuator`, `left actuator base
+25. **Name every occurrence and joint** for what it is: `left actuator`, `left actuator base
     pin`.
-
-## Documents
-
-27. **Never save over a document the work did not create.** Before making a document, look for
-    one of that name in the project. If it is there and is not this script's own earlier
-    output, stop and ask for a name.
 
 ## Review
 
@@ -161,11 +152,3 @@ A part or an assembly is done when it has been reviewed and every finding is eit
 shown to the user. A new part and a reshaped mechanism get a **blind review**: follow
 [`REVIEW.md`](REVIEW.md). A smaller edit gets a self-check: run `scripts/model_report.py` and read
 every sketch, feature and joint the edit touched against the rules.
-
-## Sources
-
-The rules draw on Gebhard's Resilient Modeling Strategy (timeline dependencies, fillets last),
-Autodesk University handout PD20709 by Strater and Doering (origin geometry is the most stable
-reference; name everything; project sparingly; edit, don't redraw), Autodesk's Fusion sketch
-guidance (constraints before dimensions) and public team CAD standards (symmetry over one-sided
-dimensions, hole features). Rules 12, 13 and 18 to 27 are the author's own.

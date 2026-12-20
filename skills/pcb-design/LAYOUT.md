@@ -48,7 +48,7 @@ Each of these lives in a test, so a later move can't break it silently:
 
 ## Routing
 
-The autorouter is off: `routeRemaining={false}` on the board. Every net is drawn from a routes
+The autorouter is off (`SKILL.md`, Before you start). Every net is drawn from a routes
 module whose header comment states the **channel plan**:
 
 - buses and named lanes at a fixed pitch;
@@ -125,7 +125,6 @@ TO-220's drain next to its gate:
 - The board's fab script runs `tsci check pcb-style` and `tsci check shorts`, and refuses to
   export unless both pass. Plain `tsci export` skips them, and `bun test` doesn't run `shorts`.
 - A `--routing-disabled` build overwrites `dist/`, so run the routed checks first.
-- Run one `tsci build` at a time. Each takes about 1.7 GB, and parallel agents share a lock.
 - Some reports are known to be false:
   - placement draws rotated pads and round lands as squares;
   - courtyard rectangles don't rotate, so use hand-drawn outline courtyards;

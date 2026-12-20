@@ -2,8 +2,7 @@
 
 ## The Gerber zip
 
-Export only from the board's fab script, which runs `tsci check pcb-style` and
-`tsci check shorts` first. Then finish the zip with the kit's `gerber_zip.py`
+Export from the board's fab script (`LAYOUT.md`, Checks before export). Then finish the zip with the kit's `gerber_zip.py`
 ([`KIT.md`](KIT.md)):
 
 - **Bare-board orders.** Drop the fab-notes layer (it runs past the outline), the BOM and the

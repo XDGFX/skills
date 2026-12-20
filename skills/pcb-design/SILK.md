@@ -1,13 +1,7 @@
 # Silkscreen
 
 Silk is part of stage 4, and the board is not ready to export until the silk check passes. The
-kit carries the tools ([`KIT.md`](KIT.md)):
-
-- `silk`: components for text, strokes, paths and knockout tabs;
-- the house font;
-- `silk-check`: line width and clearance;
-- `silk-layout`: one name per part, nothing overlapping;
-- `silk-back`: the back's text, word for word.
+kit carries the tools ([`KIT.md`](KIT.md)).
 
 ## What goes on it
 
