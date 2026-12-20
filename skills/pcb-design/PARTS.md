@@ -1,9 +1,7 @@
 # Stage 2: parts
 
-Every part is checked against the **worst case** on its own datasheet: the highest and lowest
-supply the project file names, its transients, both temperature corners, and the part's own
-**datasheet maximum** for every dimension. Typical figures describe a part you might get; the
-board has to work with the one you do get.
+Check each part at the **worst case** (the highest and lowest supply the project brief names, its
+transients and both temperature corners) and its **datasheet maximum**.
 
 ## Electrical
 

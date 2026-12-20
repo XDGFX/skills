@@ -99,7 +99,7 @@ thing using another.
 - **Delete a jointed mechanism in one step**: `design.timeline.moveToBeginning()` then
   `design.timeline.deleteAllAfterMarker()`, with no solves. Deleting joint by joint makes Fusion
   re-solve the half-dismantled assembly after each `joint.deleteMe()`, and with limited ball
-  joints that locked it up for good. This is how a script-owned assembly is rebuilt (rule 25).
+  joints that locked it up for good. This is how a script-owned assembly is rebuilt (rule 16).
 - Fusion's interference check gives nonsense on linked or referenced components: it treats
   them as sitting at their origins. Intersect copies of the bodies instead
   (`TemporaryBRepManager`), over an explicit list of bodies.
@@ -160,9 +160,7 @@ for. They insert the first of each kind; Insert Similar does the rest.
   raises "this is not a parametric design". Check `design.designType`.
 - `materialLibrary.appearances.itemByName(name)` raises `invalid name` for a name that is not
   there, where most `itemByName` calls return `None`.
-- Reported once and not confirmed: `occurrences.addByInsert` intermittently raising
-  `InternalValidationError : group`, cured by running again; and Fusion hanging when a ball
-  joint's yaw axis is changed on an existing joint.
+- `occurrences.addByInsert` raising `InternalValidationError : group` succeeds when run again.
 
 ## Calling Fusion
 

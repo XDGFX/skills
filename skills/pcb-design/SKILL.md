@@ -1,19 +1,16 @@
 ---
 name: pcb-design
 description: >
-    Design, review and order a printed circuit board in tscircuit, in six staged steps from
-    requirements to cart, each ending on a check. Use when starting a new PCB, changing a
-    board's circuit, parts, placement, routing or silkscreen, simulating a board's input stages,
-    reviewing a board before order, or building and checking an order's cart and fab files.
+    Design, review and order a printed circuit board in tscircuit, staged from requirements to
+    cart. Use when starting or changing a PCB's circuit, parts, placement, routing or silkscreen,
+    simulating its input stages, reviewing it before order, or building an order's cart and fab
+    files.
 ---
 
 # pcb-design
 
 A board is ordered once and then lives in someone's hands for years. It has to be right on paper
-before any parts arrive. Every board worked through these stages also turned up faults that
-looked fine until someone asked: parts nobody requested, a sensor that couldn't drive its input,
-a 5 V signal on a 3.3 V pin, a motor switch with no freewheel path, holes too small for their
-leads, bodies that overlapped, autorouted copper. Each rule below comes from one of those.
+before any parts arrive. Every rule below answers a fault a past board shipped with.
 
 Four words carry the method:
 
@@ -28,8 +25,7 @@ Four words carry the method:
 
 ## Before you start
 
-1. **Read the project brief** ([`PROJECT.md`](PROJECT.md) says what it holds). The repo's
-   `AGENTS.md` names where it is. If there is none, write one with the user first.
+1. **Read the project brief**: [`PROJECT.md`](PROJECT.md).
 2. **Load the `tscircuit` skill** for syntax, the CLI and footprints. This skill decides how the
    board is designed, and overrides it in four places:
    - The autorouter is off. Every net is hand-drawn from a routes module, whatever that skill
@@ -57,12 +53,8 @@ Four words carry the method:
   README.md             the design record: BOARD-README.md
 ```
 
-Shared helpers come from the **kit**, which lives in this skill and is the only copy. A board
-depends on it with `"@xdgfx/pcb-kit": "github:XDGFX/skills#<sha>"` and imports
-`@xdgfx/pcb-kit/<module>`. The Python tools run from
-`node_modules/@xdgfx/pcb-kit/skills/pcb-design/scripts/`. [`KIT.md`](KIT.md) lists the modules.
-When a helper needs a change, change it here and bump every board's pin. Copying a helper into a
-board is how the copies drifted apart before.
+Shared helpers come from the **kit**, the only copy: a board depends on it by pinned sha and
+imports it, never copying a helper in. [`KIT.md`](KIT.md) lists the modules and how to change one.
 
 ## Stages
 
@@ -74,8 +66,7 @@ sections in [`BOARD-README.md`](BOARD-README.md).
 - Every function on the board traces to something the user stated, with a source the brief
   allows. The README's requirements table has the columns function | source | status.
 - A function an agent thinks the board needs goes in as *proposed* and is put to the user before
-  it is drawn. An earlier plan's parts count as requirements only if the user chose them. Most
-  of one A$419 order, against about A$25 expected, was agent-added scope.
+  it is drawn. An earlier plan's parts count as requirements only if the user chose them.
 - List every load and sensor with its real voltage and current (running, inrush, stall), from
   its own datasheet.
 - Write the assumptions down, and cover the other case cheaply, with a jumper or an empty
@@ -117,8 +108,9 @@ as the best reference board.
 
 ### 5. Review
 
-Four fresh themed reviewers (design, fit, copper, fab and sourcing) fill a coverage grid. Fix what they find, put each fix into a test, and
-repeat with new reviewers until a pass comes back clean. Read: [`REVIEW.md`](REVIEW.md).
+Four fresh themed reviewers (design, fit, copper, fab and sourcing) fill a coverage grid. Fix
+what they find, put each fix into a test, and repeat with new reviewers until a pass comes back
+clean. Read: [`REVIEW.md`](REVIEW.md).
 
 **Done when** a whole pass has no FAIL, and every UNVERIFIED cell is on the *check when the parts
 arrive* list or put to the user.
@@ -134,6 +126,6 @@ review in [`REVIEW.md`](REVIEW.md).
 ## Working with agents
 
 - Run one `tsci build` at a time. Each takes about 1.7 GB.
-- Parallel agents pay off for reading, research and review, not for writing one board.
+- Use parallel agents for reading, research and review; one agent writes a board.
 - Write the bring-up and assembly sections before the order, while the reasoning is fresh. They
   are how the user finds out whether the paper was right.

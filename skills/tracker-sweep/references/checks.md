@@ -41,9 +41,7 @@ remembered, and it is usually the thing the user actually wanted from the sweep.
 
 ## What the scripts deliberately do not check
 
-- **Comments.** Bodies only. Comments are where decisions, supersessions and announced blockers
-  actually live in most repos, so the judgement pass fetches them for the issues that matter. Doing
-  it for every issue would cost an API call each and mostly return noise.
+- **Comments.** Bodies only; `judgement-pass.md` §3 covers comments.
 - **Whether the code matches the ticket.** Out of scope; a sweep audits the tracker.
 - **Semantic duplication.** Two tickets describing the same work in different words will not trip
   the title check. That is the model's job, reading the frontier.
