@@ -13,30 +13,54 @@ mkdir -p "$cache"
 field() { sed -n "s/^$2=//p" "$1/UPSTREAM"; }
 
 # Upstream commits touching the fork's path since base, newest first, as "sha subject".
+# Exits 1 if upstream is unreachable, 3 if base is not among the last 50 commits.
 pending() {
-  local dir=$1 repo path base
+  local dir=$1 repo path base log
   repo=$(field "$dir" repo) path=$(field "$dir" path) base=$(field "$dir" base)
-  gh api "repos/$repo/commits?path=$path&per_page=50" \
-    --jq '.[] | .sha + " " + (.commit.message | split("\n")[0])' |
-    awk -v base="$base" '$1 == base { exit } { print }'
+  log=$(gh api "repos/$repo/commits?path=$path&per_page=50" \
+    --jq '.[] | .sha + " " + (.commit.message | split("\n")[0])') || return 1
+  awk -v base="$base" '$1 == base { found = 1; exit } { print } END { exit !found * 3 }' <<<"$log"
+}
+
+# Whether the fork's path still exists on upstream's default branch: 0 yes, 2 gone, 1 unreachable.
+path_exists() {
+  local dir=$1 err
+  err=$(gh api "repos/$(field "$dir" repo)/contents/$(field "$dir" path)" --silent 2>&1) && return 0
+  case $err in *"Not Found"* | *404*) return 2 ;; *) return 1 ;; esac
 }
 
 check() {
-  local only=${1:-} found=0
+  local only=${1:-} found=0 problems=0 unreachable=()
   for f in "$forks"/${only:-*}/UPSTREAM; do
     [ -e "$f" ] || { echo "No fork called $only" >&2; exit 1; }
-    local dir name commits
+    local dir name commits status
     dir=$(dirname "$f") name=$(basename "$dir")
-    commits=$(pending "$dir" 2>/dev/null) || { echo "$name: upstream unreachable" >&2; continue; }
+    path_exists "$dir" && status=0 || status=$?
+    case $status in
+      1) unreachable+=("$name"); continue ;;
+      2)
+        problems=1
+        echo "Forked skill '$name': $(field "$dir" path) is gone from $(field "$dir" repo). Renamed or removed upstream?"
+        continue ;;
+    esac
+    commits=$(pending "$dir" 2>/dev/null) && status=0 || status=$?
+    [ "$status" = 1 ] && { unreachable+=("$name"); continue; }
     if [ -n "$commits" ]; then
       found=1
       echo "Forked skill '$name' is $(wc -l <<<"$commits" | tr -d ' ') upstream commit(s) behind $(field "$dir" repo):"
       sed 's/^\([0-9a-f]\{10\}\)[0-9a-f]* /  \1 /' <<<"$commits"
     fi
+    if [ "$status" = 3 ]; then
+      problems=1
+      echo "Forked skill '$name': base $(field "$dir" base | cut -c1-10) is not among the last 50 upstream commits, so the list may be incomplete."
+    fi
   done
+  if [ ${#unreachable[@]} -gt 0 ]; then
+    echo "Could not reach upstream for: ${unreachable[*]}. Carry on without merging."
+  fi
   if [ "$found" = 1 ]; then
     echo "Merge with: $forks/upstream-sync.sh merge <fork>, then resolve any conflict markers."
-  else
+  elif [ "$problems" = 0 ] && [ ${#unreachable[@]} -eq 0 ]; then
     echo "Up to date with upstream."
   fi
 }

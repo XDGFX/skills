@@ -6,10 +6,7 @@ disable-model-invocation: true
 
 # Setup Matt Pocock's Skills
 
-This skill is a local fork. First run `~/git/skills/forks/upstream-sync.sh check setup-matt-pocock-skills`.
-If it lists upstream commits, show them to the user and ask whether to merge them first
-(`upstream-sync.sh merge setup-matt-pocock-skills`, then resolve its conflict markers and commit)
-or carry on. If upstream is unreachable, carry on.
+Run `~/git/skills/forks/upstream-sync.sh check setup-matt-pocock-skills`; if it lists commits, ask whether to merge first.
 
 Scaffold the per-repo configuration that the engineering skills assume:
 

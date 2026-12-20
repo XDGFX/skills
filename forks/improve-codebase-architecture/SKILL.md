@@ -17,7 +17,7 @@ This command is _informed_ by the project's domain model and built on a shared d
 
 ### 0. Check the fork against upstream
 
-This skill is a local fork. Run `~/git/skills/forks/upstream-sync.sh check improve-codebase-architecture`. If it lists upstream commits, show them to the user and ask whether to merge them first (`upstream-sync.sh merge improve-codebase-architecture`, then resolve its conflict markers and commit) or carry on. If upstream is unreachable, carry on.
+Run `~/git/skills/forks/upstream-sync.sh check improve-codebase-architecture`; if it lists commits, ask whether to merge first.
 
 ### 1. Explore
 
