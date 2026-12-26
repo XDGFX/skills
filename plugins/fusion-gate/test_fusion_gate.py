@@ -574,6 +574,27 @@ def test_ending_agent_starts_the_service_only_if_the_saved_state_lists_it(tmp_pa
     assert not starts(session | {"session_id": "other"}) and not starts(subagent | {"agent_id": "a2"})
 
 
+def test_service_belongs_to_no_session(tmp_path, monkeypatch):
+    seen = tmp_path / "seen"
+    uv = tmp_path / "uv"
+    uv.write_text(f'#!/bin/sh\nsleep 0.3\n{{ ps -o ppid= -p $$; env; }} > "{seen}.tmp"\nmv "{seen}.tmp" "{seen}"\n')
+    uv.chmod(0o755)
+    monkeypatch.setattr(fg.shutil, "which", lambda name: str(uv))
+    monkeypatch.setattr(fg, "LOG", tmp_path / "gate.log")
+    monkeypatch.setenv("T3CODE_CLAUDE_CLI", "tag")
+    monkeypatch.setenv("CLAUDE_PID", "1")
+    monkeypatch.setenv("FUSION_GATE_SHARE", "0")
+    fg._start_service()
+    deadline = time.monotonic() + 10
+    while not seen.exists() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    parent, *env = seen.read_text().splitlines()
+    assert parent.strip() == "1"  # not a child of the hook, even while the hook waits for it
+    names = {line.split("=")[0] for line in env}
+    assert not names & {"T3CODE_CLAUDE_CLI", "CLAUDE_PID"}
+    assert {"FUSION_GATE_SHARE", "HOME", "PATH"} <= names
+
+
 def test_hook_output_shapes(monkeypatch):
     replies = {"admit": {"ok": False, "text": "busy"}, "done": {"ok": True, "text": "rules"}}
     monkeypatch.setattr(fg, "call", lambda payload, timeout, start=True: replies[payload["op"]])
