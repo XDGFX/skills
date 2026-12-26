@@ -107,7 +107,7 @@ const links = (p: P) => ({
   maps: `https://www.google.com/maps/search/?api=1&query=${round(p)}`,
   streetview: `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${round(p)}`,
 });
-const KEEP = ["access", "fee", "surface", "maxstay", "opening_hours", "caravans", "motorhome", "tents", "toilets", "shower", "drinking_water", "website", "description", "operator", "lit", "capacity", "locked", "motor_vehicle", "sanitary_dump_station"];
+const KEEP = ["access", "fee", "surface", "maxstay", "opening_hours", "caravans", "motorhome", "tents", "toilets", "shower", "drinking_water", "website", "description", "operator", "lit", "capacity", "maxheight", "maxlength", "locked", "motor_vehicle", "sanitary_dump_station"];
 const facts = (t: Record<string, string> = {}) => Object.fromEntries(Object.entries(t).filter(([k]) => KEEP.includes(k)));
 
 // --- find ---
@@ -279,7 +279,7 @@ const REACH = 150;
 function surroundings(spots: P[]): Promise<El[]> {
   const around = spots.map((p) => {
     const a = `(around:${REACH},${p.lat},${p.lon})`;
-    return `way[building]${a};nwr[barrier~"gate|bollard|chain|block"]${a};way[highway]${a};nwr[amenity~"^(parking|toilets|school|kindergarten|childcare|pub|bar)$"]${a};` +
+    return `way[building]${a};nwr[barrier~"gate|bollard|chain|block|height_restrictor"]${a};way[highway]${a};nwr[amenity~"^(parking|toilets|school|kindergarten|childcare|pub|bar)$"]${a};` +
       `nwr[tourism]${a};way[railway=rail]${a};way[waterway]${a};`;
   }).join("");
   return overpass(`[out:json][timeout:40];(${around});out tags geom;`);
@@ -310,8 +310,8 @@ async function look(p: P, out: string, mapped: Promise<El[] | null>, drive: { mi
     images: { note: "The pin is the exact centre of every image; north is up.", wide_500m: wide, close_160m: close, qld_160m: qld, nsw_160m: nsw, esri_captured: date },
     homes: near((t) => HOMES.test(t.building ?? ""), (t) => ({ building: t.building })),
     other_buildings: near((t) => t.building && !HOMES.test(t.building), (t) => ({ building: t.building, name: t.name })),
-    roads: near((t) => t.highway && !/footway|path|steps|cycleway/.test(t.highway), (t) => ({ highway: t.highway, name: t.name, oneway: t.oneway, surface: t.surface, access: t.access, maxspeed: t.maxspeed })),
-    barriers: near((t) => t.barrier, (t) => ({ barrier: t.barrier, locked: t.locked, access: t.access })),
+    roads: near((t) => t.highway && !/footway|path|steps|cycleway/.test(t.highway), (t) => ({ highway: t.highway, name: t.name, oneway: t.oneway, surface: t.surface, access: t.access, maxspeed: t.maxspeed, maxheight: t.maxheight })),
+    barriers: near((t) => t.barrier, (t) => ({ barrier: t.barrier, maxheight: t.maxheight, locked: t.locked, access: t.access })),
     around: near((t) => t.amenity || t.tourism || t.railway || t.waterway, (t) => ({ what: t.amenity ?? t.tourism ?? t.railway ?? t.waterway, name: t.name, ...facts(t) })),
     slope: ground, brisbane_signs_80m: plates, warnings,
   };

@@ -7,6 +7,7 @@ The pin is the exact centre of each image. The state aerial (`qld_160m`, `nsw_16
 ## Rule-outs
 
 - **No way in, or nowhere to stop.** No room to pull fully out of the lane, or a gate or barrier across the only access. Off road, vehicles or tyre tracks are the evidence of a way in; without them, assume there isn't one unless a formed surface clearly reaches it.
+- **Too small or too low for the vehicle** in `preferences.md`: a height bar at a car park entrance, a bay or turning space shorter than it, a track too narrow or overhung. `maxheight` is seldom mapped, so for a tall vehicle check car park entrances in Street View or the images, and say if you couldn't.
 - **A utility or fire track**, including the apron at its mouth.
 - **A through road with no parked cars** and no parking lane, shoulder or lay-by.
 - **A home within about 10 m.** `homes` lists only buildings tagged as homes; many are tagged plain `yes`, so check the roofs in the image.
@@ -22,4 +23,4 @@ Traffic noise, slope over about 3%, low ground, a school (weekday mornings), and
 
 Shade and sun are neutral facts until the forecast gives them a side: shade and breeze on a hot night, morning sun for solar or cold.
 
-From above you can't see signs, lighting, crossfall or low branches. Say so where it matters, and point to Street View.
+From above you can't see signs, lighting, crossfall or low branches or height bars. Say so where it matters, and point to Street View.

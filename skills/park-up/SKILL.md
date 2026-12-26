@@ -12,7 +12,7 @@ Personal files live in `~/.claude/park-up/`, outside this skill:
 - `preferences.md`: vehicle and standing preferences. Read it first, every time.
 - `places.jsonl`: one park-up or rejected spot per line, `{name, lat, lon, verdict, note, date}`. `find` reads it for you.
 
-If they're missing, ask for vehicle, budget and what a good night looks like, in one question, and create them.
+If they're missing, ask for vehicle (length, height, 2WD or 4WD), budget and what a good night looks like, in one question, and create them.
 
 ## 1. Take the brief
 
@@ -40,7 +40,7 @@ Done when each survivor has a reason to choose it and a named main risk that you
 
 ## 4. Bring back a shortlist
 
-Two or three options that fail in **different** ways: if the first is full, noisy or signed off, the next shouldn't be for the same reason. One is always the **fallback**, a place that will almost certainly work at that hour, even if it's paid or dull. In peak season or late at night nothing may be that certain: say so, and give the number to ring and the time to ring by. Lead with the one you'd choose and why, tied to tonight's brief.
+Two or three options that fail in **different** ways: if the first is full, noisy or signed off, the next shouldn't be for the same reason. One is always the **fallback**, a place that will almost certainly work at that hour, even if it's dull. Preferences decide whether a paid place may appear at all. In peak season or late at night nothing may be that certain: say so, and offer the best of the rest. Lead with the one you'd choose and why, tied to tonight's brief.
 
 For each, in lines that fit a phone:
 
