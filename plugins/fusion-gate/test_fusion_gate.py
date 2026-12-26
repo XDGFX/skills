@@ -279,6 +279,35 @@ def test_fusion_down_clears_everything_and_refuses():
     run(go())
 
 
+def test_fusion_going_down_alerts_cal_only_when_an_agent_needs_it():
+    async def go(prepare):
+        alerts = []
+        gate = fg.Gate(FAST, notify=alerts.append)
+        # serve() assumes this call at every start, so it can't count as an agent's.
+        gate.calls["before the gate started"] = ("", time.monotonic())
+        await prepare(gate)
+        gate.set_down(True)
+        return len(alerts)
+
+    async def nobody(gate):
+        pass
+
+    async def a_holder(gate):
+        await gate.admit("a", "write", 1)
+
+    async def a_waiter_between_retries(gate):
+        await gate.admit("a", "write", 1)
+        assert await gate.admit("b", "write", 0.01) == "busy"
+        gate.release("a", "test")
+
+    async def a_stateless_call(gate):
+        gate.calls = {"docs": ("a", time.monotonic())}
+
+    assert run(go(nobody)) == 0
+    for prepare in (a_holder, a_waiter_between_retries, a_stateless_call):
+        assert run(go(prepare)) == 1, prepare.__name__
+
+
 def test_abandoned_call_is_cleared_once_fusion_is_idle():
     async def go():
         probed = asyncio.Event()
@@ -513,9 +542,41 @@ def test_command_survives_the_service_restarting_mid_request(monkeypatch):
     assert fg.call({"op": "acquire"}, 1)["text"] == "queued"
 
 
+def test_ending_agent_starts_the_service_only_if_the_saved_state_lists_it(tmp_path, monkeypatch):
+    started = []
+
+    def post(payload, timeout):
+        if not started:
+            raise fg.urllib.error.URLError(ConnectionRefusedError())
+        return {"ok": True, "text": ""}
+
+    monkeypatch.setattr(fg, "_post", post)
+    monkeypatch.setattr(fg, "_start_service", lambda: started.append(True))
+    monkeypatch.setattr(fg, "STATE_DIR", tmp_path)
+
+    def starts(event):
+        started.clear()
+        assert fg.hook(event) is None
+        return bool(started)
+
+    session = {"hook_event_name": "SessionEnd", "session_id": "s"}
+    subagent = {"hook_event_name": "SubagentStop", "session_id": "s", "agent_id": "a1"}
+    assert not starts(session) and not starts(subagent)  # no saved state at all
+
+    async def hold():
+        gate = fg.Gate(FAST, state=tmp_path / "state.json")
+        await gate.admit("s/a1", "write", 1)
+        await gate.admit("waiter", "write", 0.01)
+        gate.save()
+    run(hold())
+    assert starts(subagent) and starts(session)  # a session takes its subagents with it
+    assert starts(session | {"session_id": "waiter"})
+    assert not starts(session | {"session_id": "other"}) and not starts(subagent | {"agent_id": "a2"})
+
+
 def test_hook_output_shapes(monkeypatch):
     replies = {"admit": {"ok": False, "text": "busy"}, "done": {"ok": True, "text": "rules"}}
-    monkeypatch.setattr(fg, "call", lambda payload, timeout: replies[payload["op"]])
+    monkeypatch.setattr(fg, "call", lambda payload, timeout, start=True: replies[payload["op"]])
     pre = fg.hook({"hook_event_name": "PreToolUse", "session_id": "s", "tool_name": "mcp__fusion360__fusion_mcp_execute",
                    "tool_input": {}, "tool_use_id": "t"})
     assert pre["hookSpecificOutput"]["permissionDecision"] == "deny"
@@ -777,7 +838,7 @@ def test_hook_refuses_a_call_it_cannot_check(monkeypatch):
     assert fg.run_hook(json.dumps(docs)) is None  # never looks at a design
     assert fg.run_hook(json.dumps({"hook_event_name": "PostToolUse", "session_id": "s"})) is None
     assert fg.run_hook("not json")["hookSpecificOutput"]["permissionDecision"] == "deny"
-    monkeypatch.setattr(fg, "call", lambda payload, timeout: (_ for _ in ()).throw(TimeoutError("timed out")))
+    monkeypatch.setattr(fg, "call", lambda payload, timeout, start=True: (_ for _ in ()).throw(TimeoutError("timed out")))
     assert fg.run_hook(json.dumps(pre))["hookSpecificOutput"]["permissionDecision"] == "deny"
 
 
@@ -1088,7 +1149,7 @@ def test_subagent_works_in_its_parents_documents_without_waiting_for_it():
 
 def test_hook_keys_a_subagent_apart_and_main_sessions_as_before(monkeypatch):
     sent = []
-    monkeypatch.setattr(fg, "call", lambda payload, timeout: sent.append(payload) or {"ok": True, "text": ""})
+    monkeypatch.setattr(fg, "call", lambda payload, timeout, start=True: sent.append(payload) or {"ok": True, "text": ""})
     pre = {"hook_event_name": "PreToolUse", "session_id": "s", "tool_name": EXEC, "tool_input": {}, "tool_use_id": "t"}
     fg.hook(pre)
     fg.hook(pre | {"agent_id": "a1", "agent_type": "general-purpose"})
@@ -1097,7 +1158,7 @@ def test_hook_keys_a_subagent_apart_and_main_sessions_as_before(monkeypatch):
 
 
 def test_subagents_gate_command_must_say_which_subagent_it_is(monkeypatch):
-    monkeypatch.setattr(fg, "call", lambda payload, timeout: pytest.fail("Bash calls never ask the service"))
+    monkeypatch.setattr(fg, "call", lambda payload, timeout, start=True: pytest.fail("Bash calls never ask the service"))
     bash = {"hook_event_name": "PreToolUse", "session_id": "s", "tool_name": "Bash", "agent_id": "a1"}
     acquire = bash | {"tool_input": {"command": 'python3 "/x/fusion_gate.py" acquire "rack" -m 5'}}
     refused = fg.hook(acquire)["hookSpecificOutput"]

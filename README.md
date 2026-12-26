@@ -89,8 +89,9 @@ a time, or to several that declared different documents. Before each call from a
 makes one of that session's documents active and reads it back, and refuses the call if it can't, so
 no agent's call runs in another's document. If the gate can't check a call, it refuses the call
 rather than let it through. It keeps a queue that puts short reads first, notices when Fusion has
-crashed, and pauses agents while you use Fusion, resuming once you stop. The hook starts the
-service when it's first needed, and your MCP config is left alone.
+crashed (and alerts you if an agent needed it), and pauses agents while you use Fusion, resuming
+once you stop. The hook starts the service when it's first needed, and your MCP config is left
+alone.
 
 ```
 /plugin install fusion-gate@xdgfx
