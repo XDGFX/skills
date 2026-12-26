@@ -780,13 +780,15 @@ class Gate:
             return
         self.down = down
         if down:
+            needed = bool(self.leases or self.queue() or self.stepped_away() or any(s for s, _ in self.calls.values()))
             self.leases.clear()
             self.tripped.clear()
             self.known = self.pending = None
             self.last_session = None
             self.calls.clear()
             log("Fusion is unreachable")
-            self.notify("Fusion stopped responding. Agents have been told to stop and wait.")
+            if needed:  # otherwise Cal closed Fusion, or it was never open
+                self.notify("Fusion stopped responding. Agents have been told to stop and wait.")
         else:
             log("Fusion is back")
         self._poke()
@@ -1227,7 +1229,7 @@ async def serve() -> None:
     from aiohttp import web
 
     fusion = Fusion(FUSION)
-    gate = Gate(Config(), notify=mac_notify, probe=fusion.wait_idle, state=STATE_DIR / "state.json", guard=fusion.guard)
+    gate = Gate(Config(), notify=mac_notify, probe=fusion.wait_idle, state=state_file(), guard=fusion.guard)
     runner = web.AppRunner(make_app(gate))
     await runner.setup()
     try:
@@ -1263,8 +1265,23 @@ def _start_service() -> None:
                          stdout=out, stderr=out, start_new_session=True)
 
 
-def call(payload: dict, timeout: float) -> dict:
-    """Ask the service, starting it first if it isn't running. `timeout` covers the whole wait."""
+def state_file() -> Path:
+    return STATE_DIR / "state.json"
+
+
+def saved_state_lists(session: str) -> bool:
+    """Whether a restarted service would bring back this session, or a subagent of it."""
+    try:
+        data = json.loads(state_file().read_text())
+    except FileNotFoundError:
+        return False
+    keys = {lease["session"] for lease in data.get("leases", [])} | set(data.get("places", {}))
+    return any(session in (key, parent_of(key)) for key in keys)
+
+
+def call(payload: dict, timeout: float, start: bool = True) -> dict | None:
+    """Ask the service, starting it first if it isn't running; without `start`, return None instead.
+    `timeout` covers the whole wait."""
     deadline = time.monotonic() + timeout
     try:
         return _post(payload, timeout)
@@ -1273,6 +1290,8 @@ def call(payload: dict, timeout: float) -> dict:
     except urllib.error.URLError as e:
         if not isinstance(e.reason, ConnectionRefusedError):
             raise
+    if not start:
+        return None
     _start_service()
     start_by = min(deadline, time.monotonic() + 30)  # the first start downloads aiohttp
     while True:
@@ -1328,7 +1347,7 @@ def hook(event: dict) -> dict | None:
             return {"hookSpecificOutput": {"hookEventName": name, "additionalContext": r["text"]}}
         return None
     if name in ("SessionEnd", "SubagentStop"):
-        call({"op": "forget", "session": session}, 5)
+        call({"op": "forget", "session": session}, 5, start=saved_state_lists(session))
     return None
 
 
