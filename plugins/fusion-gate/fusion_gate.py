@@ -1260,9 +1260,12 @@ def _start_service() -> None:
     if not uv:
         raise OSError("uv isn't installed, so the fusion-gate service can't start")
     LOG.parent.mkdir(parents=True, exist_ok=True)
+    # T3 Code kills whatever carries a finished session's variables or was its child, and every session
+    # shares this service: drop the variables, and let the shell exit so the service has no parent here.
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("T3CODE_", "CLAUDE"))}
     with open(LOG, "a") as out:
-        subprocess.Popen([uv, "run", "--quiet", "--script", SCRIPT, "serve"], stdin=subprocess.DEVNULL,
-                         stdout=out, stderr=out, start_new_session=True)
+        subprocess.run(["/bin/sh", "-c", '"$@" &', "sh", uv, "run", "--quiet", "--script", SCRIPT, "serve"],
+                       stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True, env=env, check=True)
 
 
 def state_file() -> Path:
