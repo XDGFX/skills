@@ -40,7 +40,7 @@ Done when each survivor has a reason to choose it and a named main risk that you
 
 ## 4. Bring back a shortlist
 
-Two or three options that fail in **different** ways: if the first is full, noisy or signed off, the next shouldn't be for the same reason. One is always the **fallback**, a place that will almost certainly work at that hour, even if it's dull. Preferences decide whether a paid place may appear at all. In peak season or late at night nothing may be that certain: say so, and offer the best of the rest. Lead with the one you'd choose and why, tied to tonight's brief.
+Two or three options that fail in **different** ways: if the first is full, noisy or signed off, the next shouldn't be for the same reason. One is always the **fallback**, a place that will almost certainly work at that hour, even if it's dull. Cost follows preferences, for the fallback too. In peak season or late at night nothing may be that certain: say so, and offer the best of the rest. Lead with the one you'd choose and why, tied to tonight's brief.
 
 For each, in lines that fit a phone:
 
