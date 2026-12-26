@@ -24,7 +24,7 @@ You need **where**, **when** and **what matters tonight**. Tonight's words beat 
 
 Run these together:
 
-- `bun <skill>/scripts/park.ts find "<place>" --km 10`, or `lat,lon`. It returns the coming nights' weather, saved places, campgrounds and rest areas, car parks, and kerbs beside industry or bush. Car parks and kerbs are leads from a map: nothing yet says a van can stop there. `node` runs it too.
+- `bun <skill>/scripts/park.ts find "<place>" --km 10`, or `lat,lon`. It returns park4night's places, best first, the coming nights' weather, saved places, campgrounds and rest areas, car parks, and kerbs beside industry or bush. **Start from park4night and saved places**: people have slept there. Car parks and kerbs are leads from a map: nothing yet says a van can stop there. `node` runs it too.
 - Web searches for what a map can't know: free camps and rest areas nearby with recent reviews, the council's rule on sleeping in a vehicle, and closures, fire bans, floods or events on that date.
 - [`references/sources.md`](references/sources.md) says how to use each camping app, and holds regional extras. Read it before touching one.
 
@@ -34,9 +34,9 @@ Stop when you have about five candidates worth looking at, of more than one kind
 
 ## 3. Look close
 
-For each candidate the user hasn't already stayed at, run one `park.ts look <lat,lon> <lat,lon> … --from "<where they are or need to be>"` with all of them, and open the images. Judge them by [`references/judging.md`](references/judging.md). Commercial campgrounds need a price and vacancy check in place of imagery.
+For each candidate the user hasn't already stayed at, run one `park.ts look <lat,lon> <lat,lon> … --from "<where they are or need to be>"` with all of them, and open the images. Judge them by [`references/judging.md`](references/judging.md). Run `park.ts reviews <id> …` once, for the park4night candidates and any other whose `park4night` field shows a listing at the spot. Read the newest first, for moved on, fined, noise, new signs and size. Commercial campgrounds need a price and vacancy check in place of imagery.
 
-Done when each survivor has a reason to choose it and a named main risk that you saw in an image, a record or a review. Open the page behind any rule, price, phone number or opening hour you mean to pass on; a search summary is a lead. Drop the rest.
+Done when each survivor has a reason to choose it and a named main risk that you saw in an image, a record or a review. Before you name your first choice, sanity-check it against its park4night reviews; if it isn't listed there, say so, since that can mean unknown or unsuitable. Open the page behind any rule, price, phone number or opening hour you mean to pass on; a search summary is a lead. Drop the rest.
 
 ## 4. Bring back a shortlist
 
@@ -48,7 +48,7 @@ For each, in lines that fit a phone:
 - how you get there if it matters: which carriageway a highway rest area is on, a last turn, a locked-at time
 - why it suits tonight, and the main risk
 - what you couldn't check. Signs are unknown unless you read them; say "check signs on arrival"
-- `maps` and `streetview` links
+- `maps` and `streetview` links, and the park4night page where there is one
 
 State the legal position once, plainly, as a fact for them to weigh. Then ask what's wrong with the list, in one short question.
 

@@ -86,7 +86,7 @@ depend on them through this repo:
 ### park-up
 
 A co-driver for finding somewhere to park a van overnight, anywhere in Australia. It takes tonight's
-brief on top of your standing preferences, searches live (OpenStreetMap, the forecast, council rules,
+brief on top of your standing preferences, searches live (park4night, OpenStreetMap, the forecast, council rules,
 recent reviews), looks at aerial images of the few places worth it, and brings back two or three that
 would fail for different reasons, one of them a safe fallback. Then it works through them with you, and
 remembers how the night went. Preferences and places stay in `~/.claude/park-up/`. Needs `bun`, or

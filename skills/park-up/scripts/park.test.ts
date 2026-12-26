@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { area, inside, metres, toAreas } from "./park.ts";
+import { area, inside, metres, toAreas, trusted } from "./park.ts";
 
 const at = (lat: number, lon: number) => ({ lat, lon });
 // A square about 1.1 km a side, split into two lines in opposite directions, with a hole in the middle.
@@ -23,4 +23,10 @@ test("distance to areas is 0 inside, metres outside, and capped", () => {
 
 test("a degree of longitude shrinks with latitude", () => {
   expect(metres(at(-60, 150), at(-60, 151))).toBeCloseTo(55_660, -1);
+});
+
+test("a well-reviewed 4.5 beats a lone 5, and no reviews sits in the middle", () => {
+  expect(trusted(4.5, 30)).toBeGreaterThan(trusted(5, 1));
+  expect(trusted(undefined, 0)).toBe(3);
+  expect(trusted(1, 5)).toBeLessThan(3);
 });

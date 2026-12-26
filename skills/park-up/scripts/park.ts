@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 // Live lookups for the park-up skill. No dependencies: runs under bun, or node 23.6+.
 //   park.ts find <"place name" | lat,lon> [--km 10] [--limit 12]
+//   park.ts reviews <park4night id> [<id> ...]   (5 at most)
 //   park.ts look <lat,lon> [<lat,lon> ...] [--from <"place name" | lat,lon>] [--out dir]
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
@@ -16,6 +17,7 @@ const QLD = "https://spatial-img.information.qld.gov.au/arcgis/rest/services";
 const NSW = "https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer";
 const SIGNS = "https://data.brisbane.qld.gov.au/api/explore/v2.1/catalog/datasets/parking-sign-locations/records";
 const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+const P4N = "https://guest.park4night.com/services/V4.1";
 const HOMES = /^(house|detached|semidetached_house|terrace|residential|apartments|bungalow|dormitory|farm|static_caravan|cabin|houseboat)$/;
 
 const warnings: string[] = [];
@@ -155,14 +157,49 @@ async function saved(o: P, km: number) {
     .map((x) => ({ ...x, km: +(metres(o, x) / 1000).toFixed(1) })).filter((x) => x.km <= km).sort((a, b) => a.km - b.km);
 }
 
+// --- park4night: its app's own feed, unofficial. One search a run, reviews for a few places, nothing stored. ---
+
+/** Types someone can sleep at. The rest are day parking, service points and the like. */
+const SLEEP: Record<string, string> = {
+  PN: "surrounded by nature", P: "parking, day and night", AR: "rest area", APN: "picnic area", OR: "off-road (4x4)", PSS: "motorhome parking, no services",
+  ACC_G: "free motorhome area", ACC_P: "paid motorhome area", ACC_PR: "private car park for campers", F: "farm", C: "camping", EP: "homestay",
+};
+
+/** The 100 or so nearest places. */
+async function park4night(o: P): Promise<any[]> {
+  const r = await json(`${P4N}/lieuxGetFilter.php`, { latitude: o.lat.toFixed(4), longitude: o.lon.toFixed(4) });
+  if (!Array.isArray(r.lieux)) throw new Error("unexpected answer");
+  return r.lieux.map((x: any) => {
+    const p = { lat: Number(x.latitude), lon: Number(x.longitude) }, set = (v: string) => v && Number(v) !== 0 ? v : undefined;
+    return {
+      id: Number(x.id), title: [x.titre, x.name].filter(Boolean).join(" / "), type: SLEEP[x.code] ?? (x.code === "PJ" ? "day only" : x.code), sleep: x.code in SLEEP,
+      at: round(p), km: +(metres(o, p) / 1000).toFixed(1), rating: set(x.note_moyenne) && Number(x.note_moyenne), reviews: Number(x.nb_commentaires ?? 0),
+      free: x.prix_stationnement ? /gratuit|free|^0\b/i.test(x.prix_stationnement) : /^(PN|P|AR|APN|OR|PSS|ACC_G)$/.test(x.code), cost: x.prix_stationnement || undefined, max_height_m: set(x.hauteur_limite), spaces: set(x.nb_places), toilet: x.wc_public === "1" || undefined, water: x.point_eau === "1" || undefined,
+      added: x.date_creation?.slice(0, 10), description: x.description_en || x.description_fr || undefined, url: `https://park4night.com/en/place/${x.id}`,
+    };
+  });
+}
+
+async function reviews(id: string) {
+  const r = await json(`${P4N}/commGet.php`, { lieu_id: id });
+  return {
+    id: Number(id), url: `https://park4night.com/en/place/${id}`,
+    reviews: (r.commentaires ?? []).map((c: any) => ({ date: c.date_creation?.slice(0, 10), rating: Number(c.note), vehicle: c.type_vehicule === "NC" ? undefined : c.type_vehicule, text: c.commentaire }))
+      .sort((a: any, b: any) => String(b.date).localeCompare(String(a.date))).slice(0, 15),
+  };
+}
+
+/** A rating pulled towards 3 until enough people agree, so one lone 5 doesn't beat a 4.5 from thirty. */
+export const trusted = (rating: number | undefined, count: number) => ((rating ?? 3) * count + 3 * 3) / (count + 3);
+
 async function find(where: string, km: number, limit: number) {
   const o = await locate(where), at = `(around:${km * 1000},${o.lat},${o.lon})`;
   // Kerbs and land use are only searched close in: they are dense, and a wide search times out.
   const closeKm = Math.min(km, 5), near = `(around:${closeKm * 1000},${o.lat},${o.lon})`;
-  const [places, mine, weather] = await Promise.all([
+  const [places, mine, weather, p4n] = await Promise.all([
     overpass(`[out:json][timeout:50];(nwr[tourism~"^(camp_site|caravan_site)$"]${at};nwr[highway=rest_area]${at};nwr[amenity=parking]${at};` +
       `nwr[amenity~"^(toilets|shower|drinking_water)$"]${at};);out tags center;`),
-    saved(o, Math.max(km, 25)), nights(o).catch(fail("forecast")),
+    saved(o, Math.max(km, 25)), nights(o).catch(fail("forecast")), park4night(o).catch(fail("park4night (send the user to the app instead)")),
   ]);
   const land = await overpass(`[out:json][timeout:50];(wr[landuse~"^(residential|industrial|commercial|retail)$"]${near};wr[leisure~"^(park|nature_reserve)$"]${near};wr[natural=wood]${near};` +
     `way[highway~"^(residential|unclassified|tertiary)$"][name]${near};);out tags geom;`).catch(fail("land use and kerbs")) ?? [];
@@ -177,12 +214,17 @@ async function find(where: string, km: number, limit: number) {
     const d = Math.min(...amenities.filter((a) => a.tags!.amenity === kind).map((a) => metres(p, middle(a))));
     return d < 3000 ? Math.round(d / 10) * 10 : null;
   };
+  /** The park4night entry at a spot, day-only ones included: its reviews say whether people get moved on. */
+  const listed = (p: P) => {
+    const hits = (p4n ?? []).map((x) => { const [lat, lon] = x.at.split(",").map(Number); return { x, m: Math.round(metres(p, { lat, lon })) }; }).filter((h) => h.m <= 150).sort((a, b) => a.m - b.m);
+    return hits.length ? { id: hits[0]!.x.id, type: hits[0]!.x.type, rating: hits[0]!.x.rating, reviews: hits[0]!.x.reviews, metres: hits[0]!.m } : undefined;
+  };
   const describe = (e: El, extra: object = {}) => {
     const p = middle(e), d = metres(o, p), known = land.length > 0 && d <= closeKm * 1000;
     return {
       name: e.tags?.name ?? null, also: [e.tags?.alt_name, e.tags?.official_name, e.tags?.old_name].filter((n): n is string => !!n), at: round(p), km: +(d / 1000).toFixed(1), toilet_m: nearest(p, "toilets"), ...facts(e.tags),
       // Null when land use is unknown, past the close-in search or if it failed: that isn't the same as no homes.
-      residential_m: known ? Math.round(toAreas(p, residential, 500)) : null, in_shops: known && within(p, shops) || null, ...extra,
+      residential_m: known ? Math.round(toAreas(p, residential, 500)) : null, in_shops: known && within(p, shops) || null, park4night: listed(p), ...extra,
     };
   };
   const closest = (a: { km: number }, b: { km: number }) => a.km - b.km;
@@ -199,6 +241,9 @@ async function find(where: string, km: number, limit: number) {
     return kept.map((k) => k.x);
   };
   const top = <T,>(all: T[], n = limit) => ({ total: all.length, shown: Math.min(all.length, n), items: all.slice(0, n) });
+
+  const worth = (x: any) => trusted(x.rating, x.reviews) - x.km / 25;
+  const slept = (p4n ?? []).filter((x) => x.sleep && x.km <= Math.max(km, 25)).sort((a, b) => worth(b) - worth(a));
 
   const open = (e: El) => !/^(private|customers|no|permit|residents)$/.test(e.tags?.access ?? "");
   const stays = places.filter((e) => e.tags?.tourism || e.tags?.highway).filter(open).map((e) => describe(e, { kind: e.tags!.tourism ?? "rest_area" })).sort(closest);
@@ -217,7 +262,9 @@ async function find(where: string, km: number, limit: number) {
   const score = (x: any) => (x.road === "residential" && x.facing !== "industrial" ? 300 : 0) + (x.in_shops ? 1000 : 0) + (x.fee === "yes" || x.maxstay ? 1000 : 0) - (x.residential_m ?? 150) + x.km * 20;
   const ranked = (all: any[]) => distinct(all.sort((a, b) => score(a) - score(b)), 100);
   return {
-    centre: { name: o.name, at: round(o) }, searched_km: km, kerbs_searched_km: closeKm, nights: weather, saved_places: mine,
+    centre: { name: o.name, at: round(o) }, searched_km: km, kerbs_searched_km: closeKm, nights: weather,
+    saved_places: mine.map((x) => ({ ...x, park4night: listed(x) })),
+    park4night: p4n && { free: top(slept.filter((x) => x.free)), paid: top(slept.filter((x) => !x.free), 6) },
     stays: top(distinct(stays, 200), limit * 2), parking: top(ranked(parking)), kerbs: top(ranked([...kerbs.values()])),
     warnings,
   };
@@ -323,12 +370,13 @@ async function main(argv: string[]) {
   const opt = (name: string, fallback: string) => { const i = argv.indexOf(`--${name}`); return i < 0 ? fallback : argv.splice(i, 2)[1] ?? fallback; };
   const km = Number(opt("km", "10")), limit = Number(opt("limit", "12")), out = opt("out", join(tmpdir(), "park-up"));
   const from = opt("from", ""), [command, ...rest] = argv;
-  if (!/^(find|look)$/.test(command ?? "") || !rest.length || !(km > 0) || !(limit > 0)) {
-    console.error('usage: park.ts find <"place" | lat,lon> [--km 10] [--limit 12]\n       park.ts look <lat,lon> [<lat,lon> ...] [--from <"place" | lat,lon>] [--out dir]');
+  if (!/^(find|look|reviews)$/.test(command ?? "") || !rest.length || (command === "reviews" && (rest.length > 5 || !rest.every((x) => /^\d+$/.test(x)))) || !(km > 0) || !(limit > 0)) {
+    console.error('usage: park.ts find <"place" | lat,lon> [--km 10] [--limit 12]\n       park.ts reviews <park4night id> [... up to 5]\n       park.ts look <lat,lon> [<lat,lon> ...] [--from <"place" | lat,lon>] [--out dir]');
     process.exit(2);
   }
   let answer: unknown;
   if (command === "find") answer = await find(rest.join(" "), km, limit);
+  else if (command === "reviews") answer = await Promise.all(rest.map(reviews));
   else {
     const spots = await Promise.all(rest.map(locate));
     const mapped = surroundings(spots).catch(fail("OSM surroundings (homes, roads and barriers unknown)"));

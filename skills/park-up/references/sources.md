@@ -2,13 +2,13 @@
 
 ## Camping apps
 
-None has an open API. Read what a person would read, a few pages at a time, and never bulk-collect.
+None has an open API. Outside `find`, read what a person would read, a few pages at a time, and never bulk-collect.
 
 | App | How to use it |
 |---|---|
 | CamperMate | Find single place pages by web search (`site:campermate.com <town> free campsite`) and read the few that matter. Its terms forbid systematic extraction, and `/api/` is off limits. |
 | WikiCamps | Reviews live in the app, not on the web. Send the user to a pin and ask for a screenshot. Strongest Australian coverage. |
-| park4night | Its data feed answers but says "This data is not public, STOP your parsing": leave the feed alone. Ask the user to check the app and send a screenshot. |
+| park4night | Built into `find` and `reviews`, through its app's own feed. The feed is unofficial and its owners ask people not to parse it, so stay sparing: one search per place, reviews for five at most, nothing saved. If it refuses, don't work around it: ask the user for a screenshot. |
 | iOverlander | Allows reference use. Reach a place through web search. |
 
 Search a rest area under every name `find` and `look` give for it, plus the nearest town: listings and OpenStreetMap often disagree. Exploroz and owners' club listings carry stay limits.
