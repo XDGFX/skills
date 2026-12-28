@@ -9,6 +9,7 @@ A collection of Claude Code skills.
 | [`notion-sessions`](#notion-sessions) | Read and write a Notion work journal of session notes |
 | [`pcb-design`](#pcb-design) | Design, review and order a PCB in tscircuit |
 | [`fusion-modelling`](#fusion-modelling) | Build Autodesk Fusion models that can be edited by hand |
+| [`park-up`](#park-up) | Find somewhere to park a van overnight in Australia |
 | [`fusion-gate`](#fusion-gate-plugin) (plugin) | Let several agents share one Fusion |
 
 **Personal finance**: three skills that together stand in for a planner and a tax agent.
@@ -29,7 +30,7 @@ from mattpocock/skills are also carried here.
 /plugin install xdgfx-skills@xdgfx
 ```
 
-`xdgfx-skills` bundles all eight skills. `fusion-gate` is a separate plugin (see below). Neither
+`xdgfx-skills` bundles all nine skills. `fusion-gate` is a separate plugin (see below). Neither
 the plugin nor `npx skills` installs the forks.
 
 ## Install (npx skills)
@@ -48,6 +49,7 @@ npx skills add xdgfx/skills@ticket-workflow
 npx skills add xdgfx/skills@notion-sessions
 npx skills add xdgfx/skills@pcb-design
 npx skills add xdgfx/skills@fusion-modelling
+npx skills add xdgfx/skills@park-up
 npx skills add xdgfx/skills@finance-fact-find
 npx skills add xdgfx/skills@finance-review
 npx skills add xdgfx/skills@finance-tax-return
@@ -80,6 +82,15 @@ depend on them through this repo:
 ```json
 "@xdgfx/pcb-kit": "github:XDGFX/skills#<sha>"
 ```
+
+### park-up
+
+A co-driver for finding somewhere to park a van overnight, anywhere in Australia. It takes tonight's
+brief on top of your standing preferences, searches live (park4night, OpenStreetMap, the forecast, council rules,
+recent reviews), looks at aerial images of the few places worth it, and brings back two or three that
+would fail for different reasons, one of them a safe fallback. Then it works through them with you, and
+remembers how the night went. Preferences and places stay in `~/.claude/park-up/`. Needs `bun`, or
+`node` 23.6 or later. No keys. Always check the signs on arrival.
 
 ### fusion-gate (plugin)
 

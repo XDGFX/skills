@@ -25,7 +25,7 @@
     }
   },
   "scripts": {
-    "test": "bun test skills/pcb-design/kit"
+    "test": "bun test skills/pcb-design/kit skills/park-up/scripts"
   },
   "peerDependencies": {
     "react": "^19.1.0",
