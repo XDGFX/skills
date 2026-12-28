@@ -12,7 +12,7 @@ If the user passes a ticket reference, fetch it (and its spec, if any) from the 
 
 For a ticket, follow `ticket-workflow` from claim to ready PR; work only in its worktree.
 
-Call the Skill tool with "tdd" where possible, at pre-agreed seams.
+Before you change behaviour, call the Skill tool with "tdd".
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
