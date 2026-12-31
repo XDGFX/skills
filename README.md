@@ -9,6 +9,7 @@ A collection of Claude Code skills.
 | [`notion-sessions`](#notion-sessions) | Read and write a Notion work journal of session notes |
 | [`pcb-design`](#pcb-design) | Design, review and order a PCB in tscircuit |
 | [`fusion-modelling`](#fusion-modelling) | Build Autodesk Fusion models that can be edited by hand |
+| [`apis`](#apis) | Call websites that have no public API, as JSON (AliExpress so far) |
 | [`fusion-gate`](#fusion-gate-plugin) (plugin) | Let several agents share one Fusion |
 
 **Personal finance**: three skills that together stand in for a planner and a tax agent.
@@ -29,7 +30,7 @@ from mattpocock/skills are also carried here.
 /plugin install xdgfx-skills@xdgfx
 ```
 
-`xdgfx-skills` bundles all eight skills. `fusion-gate` is a separate plugin (see below). Neither
+`xdgfx-skills` bundles all nine skills. `fusion-gate` is a separate plugin (see below). Neither
 the plugin nor `npx skills` installs the forks.
 
 ## Install (npx skills)
@@ -48,6 +49,7 @@ npx skills add xdgfx/skills@ticket-workflow
 npx skills add xdgfx/skills@notion-sessions
 npx skills add xdgfx/skills@pcb-design
 npx skills add xdgfx/skills@fusion-modelling
+npx skills add xdgfx/skills@apis
 npx skills add xdgfx/skills@finance-fact-find
 npx skills add xdgfx/skills@finance-review
 npx skills add xdgfx/skills@finance-tax-return
@@ -80,6 +82,16 @@ depend on them through this repo:
 ```json
 "@xdgfx/pcb-kit": "github:XDGFX/skills#<sha>"
 ```
+
+### apis
+
+One command, `skills/apis/api`, that reads websites with no public API and answers in JSON, over HTTP
+or over MCP. Each site is a folder under `skills/apis/sites`. So far that is AliExpress: search,
+product details, variants, reviews and ratings, signed out, in AUD with delivery to Australia (edit
+its `cookies.json` for another region).
+
+It runs on [api-anything](https://github.com/goodnight000/api-anything) with sharing off. Needs macOS,
+Node 22.13 or newer, and Chrome or Playwright's Chromium.
 
 ### fusion-gate (plugin)
 
