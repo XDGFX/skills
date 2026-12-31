@@ -1,0 +1,10 @@
+[
+  {
+    "name": "aep_usuc_f",
+    "value": "site=glo&c_tp=AUD&region=AU&b_locale=en_US",
+    "domain": ".aliexpress.com",
+    "path": "/",
+    "secure": true,
+    "expires": -1
+  }
+]

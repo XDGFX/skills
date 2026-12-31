@@ -1,0 +1,35 @@
+#!/bin/zsh
+# api <site> <op> k=v ...            call an operation
+# api sites | ops|verify|serve|mcp   passed to api-anything
+set -e
+here="${0:A:h}"
+export API_ANYTHING_HOME="${API_ANYTHING_HOME:-$HOME/.local/share/apis}"
+export API_ANYTHING_LOCAL_ONLY=1
+if [[ -z "$API_ANYTHING_BROWSER" && ! -d "/Applications/Google Chrome.app" ]]; then
+  found=(~/Library/Caches/ms-playwright/chromium-*/chrome-mac*/*.app/Contents/MacOS/*(Nn.x))
+  (( $#found )) && export API_ANYTHING_BROWSER="$found[-1]"
+fi
+run=(npx -y api-anything@0.12.0)
+
+for dir in $here/sites/*(/); do
+  site=$dir:t installed="$API_ANYTHING_HOME/sites/$dir:t.json" stamp="$API_ANYTHING_HOME/$dir:t.cookies-set"
+  # refreshed when the repo's copy changes; between changes the tool's own repairs are kept
+  if [[ ! -f $installed || $dir/spec.json -nt $installed ]]; then
+    mkdir -p $installed:h && cp $dir/spec.json $installed
+  fi
+  [[ -f $dir/cookies.json ]] || continue
+  # the browser drops a cookie with no expiry when it closes, so each gets a year, renewed monthly
+  fresh=($stamp(Nmd-30))
+  if (( ! $#fresh )) || [[ $dir/cookies.json -nt $stamp ]]; then
+    dated=$(mktemp)
+    sed "s/\"expires\": -1/\"expires\": $(( $(date +%s) + 31536000 ))/" $dir/cookies.json > $dated
+    $run login $site --cookies $dated >/dev/null
+    rm $dated && touch $stamp
+  fi
+done
+
+case "$1" in
+  sites|ops|verify|serve|mcp) exec $run "$@" ;;
+  ''|-h|--help) sed -n '2,3s/^# //p' "$0" ;;
+  *) exec $run call "$@" ;;
+esac

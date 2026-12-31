@@ -1,0 +1,503 @@
+{
+  "name": "aliexpress",
+  "baseUrl": "https://www.aliexpress.com",
+  "operations": [
+    {
+      "name": "searchProducts",
+      "description": "Search AliExpress listings by keyword, priced in AUD for delivery to Australia. A row with promo and no price is a new-customer offer: use getProduct for its price.",
+      "request": {
+        "method": "GET",
+        "url": "https://www.aliexpress.com/w/wholesale-%7Bquery%7D.html?page=1&SortType=default&minPrice=&maxPrice=",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-language": "en-US,en;q=0.9",
+          "priority": "u=0, i",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\", \"Google Chrome\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Windows\"",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "param": "query",
+          "at": [
+            "path:1"
+          ],
+          "template": "wholesale-{query}.html"
+        },
+        {
+          "param": "page",
+          "at": [
+            "query:page"
+          ]
+        },
+        {
+          "param": "sort",
+          "at": [
+            "query:SortType"
+          ]
+        },
+        {
+          "param": "minPrice",
+          "at": [
+            "query:minPrice"
+          ],
+          "omit": true
+        },
+        {
+          "param": "maxPrice",
+          "at": [
+            "query:maxPrice"
+          ],
+          "omit": true
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://www.aliexpress.com/w/wholesale-{query}.html?page={page}&SortType={sort}&minPrice={minPrice}&maxPrice={maxPrice}"
+      },
+      "match": {
+        "method": "GET",
+        "host": "www.aliexpress.com",
+        "path": "/w/*"
+      },
+      "response": {
+        "format": "embedded",
+        "contentType": "text/html;charset=UTF-8",
+        "extract": "data.root.fields.mods.itemList.content",
+        "pick": [
+          "productId=productId",
+          "title=title.displayTitle",
+          "price=prices.salePrice.minPrice",
+          "currency=prices.salePrice.currencyCode",
+          "discountPercent=prices.salePrice.discount",
+          "promo=rainbow.title",
+          "sold=trade.tradeDesc",
+          "rating=evaluation.starRating",
+          "image=image.imgUrl"
+        ],
+        "embedded": {
+          "regex": "_init_data_=\\s*\\{\\s*data:\\s*(\\{\"hierarchy\":)"
+        }
+      },
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "required": true,
+          "example": "usb c hub",
+          "description": "Search keywords"
+        },
+        {
+          "name": "page",
+          "type": "string",
+          "required": false,
+          "example": "1",
+          "description": "Results page, 60 a page",
+          "default": "1",
+          "min": 1
+        },
+        {
+          "name": "sort",
+          "type": "string",
+          "required": false,
+          "example": "price_asc",
+          "description": "default (best match), total_tranpro_desc (most orders), price_asc, price_desc",
+          "default": "default",
+          "enum": [
+            "default",
+            "total_tranpro_desc",
+            "price_asc",
+            "price_desc"
+          ]
+        },
+        {
+          "name": "minPrice",
+          "type": "string",
+          "required": false,
+          "example": "50",
+          "description": "Lowest price in AUD",
+          "min": 0
+        },
+        {
+          "name": "maxPrice",
+          "type": "string",
+          "required": false,
+          "example": "80",
+          "description": "Highest price in AUD",
+          "min": 0
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false,
+      "paging": {
+        "param": "page",
+        "total": "data.root.fields.pageInfo.totalResults"
+      },
+      "checks": [
+        {
+          "args": {
+            "query": "mechanical keyboard",
+            "page": "2",
+            "sort": "price_asc",
+            "minPrice": "50",
+            "maxPrice": "80"
+          },
+          "expect": "result",
+          "purpose": "every optional param set"
+        }
+      ]
+    },
+    {
+      "name": "getProduct",
+      "request": {
+        "method": "GET",
+        "url": "https://acs.aliexpress.com/h5/mtop.aliexpress.pdp.pc.query/1.0/?jsv=2.5.1&appKey=12574478&t=0&sign=0&api=mtop.aliexpress.pdp.pc.query&type=originaljsonp&v=1.0&timeout=15000&dataType=originaljsonp&callback=mtopjsonp1&data=%7B%22productId%22%3A+%221005006750448278%22%2C+%22_lang%22%3A+%22en_AU%22%2C+%22_currency%22%3A+%22AUD%22%2C+%22country%22%3A+%22AU%22%2C+%22province%22%3A+%22%22%2C+%22city%22%3A+%22%22%2C+%22channel%22%3A+%22%22%2C+%22pdp_ext_f%22%3A+%22%22%2C+%22pdpNPI%22%3A+%22%22%2C+%22sourceType%22%3A+%22%22%2C+%22clientType%22%3A+%22pc%22%2C+%22ext%22%3A+%22%7B%5C%22foreverRandomToken%5C%22%3A+%5C%22%5C%22%2C+%5C%22site%5C%22%3A+%5C%22glo%5C%22%2C+%5C%22crawler%5C%22%3A+false%2C+%5C%22x-m-biz-bx-region%5C%22%3A+%5C%22%5C%22%2C+%5C%22signedIn%5C%22%3A+false%2C+%5C%22host%5C%22%3A+%5C%22www.aliexpress.com%5C%22%7D%22%7D",
+        "headers": {
+          "accept": "*/*",
+          "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+          "referer": "https://www.aliexpress.com/",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\"",
+          "sec-fetch-dest": "script",
+          "sec-fetch-mode": "no-cors",
+          "sec-fetch-site": "same-site",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "param": "productId",
+          "at": [
+            "query:data",
+            "json:/productId"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://www.aliexpress.com/item/{productId}.html"
+      },
+      "match": {
+        "host": "acs.aliexpress.com",
+        "path": "/h5/mtop.aliexpress.pdp.pc.query/1.0/"
+      },
+      "response": {
+        "format": "embedded",
+        "contentType": "application/json;charset=UTF-8",
+        "extract": "data.result",
+        "pick": [
+          "productId=PRICE.productId",
+          "title=PRODUCT_TITLE.text",
+          "price=PRICE.targetSkuPriceInfo.salePriceString",
+          "originalPrice=PRICE.targetSkuPriceInfo.originalPrice.formatedAmount",
+          "discount=PRICE.targetSkuPriceInfo.discount",
+          "priceNote=PRICE_EXTEND.priceExtendViews[0].content",
+          "stock=QUANTITY_PC.totalAvailableInventory",
+          "maxPerBuyer=QUANTITY_PC.currentSkuQuantityView.maxBuyCount",
+          "rating=PC_RATING.rating",
+          "reviews=PC_RATING.totalValidNum",
+          "sold=PC_RATING.otherText",
+          "shipping=SHIPPING.deliveryLayoutInfo[0].bizData.shippingFee",
+          "shippingFee=SHIPPING.deliveryLayoutInfo[0].bizData.formattedAmount",
+          "freeShippingOver=SHIPPING.deliveryLayoutInfo[0].bizData.logisticsComposeThreshold",
+          "shipsFrom=SHIPPING.deliveryLayoutInfo[0].bizData.shipFrom",
+          "shipsTo=SHIPPING.deliveryLayoutInfo[0].bizData.shipTo",
+          "deliveryFrom=SHIPPING.deliveryLayoutInfo[0].bizData.displayEtaMinDate",
+          "deliveryTo=SHIPPING.deliveryLayoutInfo[0].bizData.displayEtaMaxDate",
+          "carrier=SHIPPING.deliveryLayoutInfo[0].bizData.company",
+          "seller=SHOP_CARD_PC.storeName",
+          "sellerPositivePercent=SHOP_CARD_PC.sellerPositiveRate",
+          "sellerSince=SHOP_CARD_PC.sellerInfo.formatOpenTime",
+          "specs=PRODUCT_PROP_PC.showedProps",
+          "images=HEADER_IMAGE_PC.imagePathList"
+        ],
+        "embedded": {
+          "regex": "mtopjsonp\\d+\\((\\{)"
+        }
+      },
+      "params": [
+        {
+          "name": "productId",
+          "type": "string",
+          "required": true,
+          "example": "1005006750448278",
+          "description": "Product id, from searchProducts or the item URL",
+          "pattern": "^\\d{6,20}$",
+          "hint": "digits only"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 3,
+      "learnedLoggedIn": false,
+      "description": "A product's price, stock, delivery to Australia, seller and specifications, in AUD. price is the site's preselected variant: see getVariants.",
+      "checks": [
+        {
+          "args": {
+            "productId": "1005010124613431"
+          },
+          "expect": "result"
+        }
+      ]
+    },
+    {
+      "name": "getVariants",
+      "request": {
+        "method": "GET",
+        "url": "https://acs.aliexpress.com/h5/mtop.aliexpress.pdp.pc.query/1.0/?jsv=2.5.1&appKey=12574478&t=0&sign=0&api=mtop.aliexpress.pdp.pc.query&type=originaljsonp&v=1.0&timeout=15000&dataType=originaljsonp&callback=mtopjsonp1&data=%7B%22productId%22%3A+%221005006750448278%22%2C+%22_lang%22%3A+%22en_AU%22%2C+%22_currency%22%3A+%22AUD%22%2C+%22country%22%3A+%22AU%22%2C+%22province%22%3A+%22%22%2C+%22city%22%3A+%22%22%2C+%22channel%22%3A+%22%22%2C+%22pdp_ext_f%22%3A+%22%22%2C+%22pdpNPI%22%3A+%22%22%2C+%22sourceType%22%3A+%22%22%2C+%22clientType%22%3A+%22pc%22%2C+%22ext%22%3A+%22%7B%5C%22foreverRandomToken%5C%22%3A+%5C%22%5C%22%2C+%5C%22site%5C%22%3A+%5C%22glo%5C%22%2C+%5C%22crawler%5C%22%3A+false%2C+%5C%22x-m-biz-bx-region%5C%22%3A+%5C%22%5C%22%2C+%5C%22signedIn%5C%22%3A+false%2C+%5C%22host%5C%22%3A+%5C%22www.aliexpress.com%5C%22%7D%22%7D",
+        "headers": {
+          "accept": "*/*",
+          "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
+          "referer": "https://www.aliexpress.com/",
+          "sec-ch-ua": "\"Not:A-Brand\";v=\"8\", \"Chromium\";v=\"156\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"macOS\"",
+          "sec-fetch-dest": "script",
+          "sec-fetch-mode": "no-cors",
+          "sec-fetch-site": "same-site",
+          "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "param": "productId",
+          "at": [
+            "query:data",
+            "json:/productId"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://www.aliexpress.com/item/{productId}.html"
+      },
+      "match": {
+        "host": "acs.aliexpress.com",
+        "path": "/h5/mtop.aliexpress.pdp.pc.query/1.0/"
+      },
+      "response": {
+        "format": "embedded",
+        "contentType": "application/json;charset=UTF-8",
+        "extract": "data.result",
+        "pick": [
+          "options=SKU.skuProperties",
+          "skus=SKU.skuPaths",
+          "prices=PRICE.skuIdStrPriceInfoMap"
+        ],
+        "embedded": {
+          "regex": "mtopjsonp\\d+\\((\\{)"
+        }
+      },
+      "params": [
+        {
+          "name": "productId",
+          "type": "string",
+          "required": true,
+          "example": "1005006750448278",
+          "description": "Product id, from searchProducts or the item URL",
+          "pattern": "^\\d{6,20}$",
+          "hint": "digits only"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 3,
+      "learnedLoggedIn": false,
+      "description": "A product's variants (colour, size, plug): stock per SKU in skus, price per SKU id in prices. Match a sku's path (propertyId:valueId) to options.",
+      "checks": [
+        {
+          "args": {
+            "productId": "1005010124613431"
+          },
+          "expect": "result"
+        }
+      ]
+    },
+    {
+      "name": "listReviews",
+      "description": "Buyer reviews of a product, 20 a page. score is out of 100: 20 a star.",
+      "request": {
+        "method": "GET",
+        "url": "https://feedback.aliexpress.com/pc/searchEvaluation.do?productId=1005006750448278&lang=en_US&country=AU&page=1&pageSize=20&filter=all&sort=complex_default",
+        "headers": {
+          "accept": "application/json",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "param": "productId",
+          "at": [
+            "query:productId"
+          ]
+        },
+        {
+          "param": "page",
+          "at": [
+            "query:page"
+          ]
+        },
+        {
+          "param": "filter",
+          "at": [
+            "query:filter"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://feedback.aliexpress.com/pc/searchEvaluation.do?productId={productId}&lang=en_US&country=AU&page={page}&pageSize=20&filter={filter}&sort=complex_default"
+      },
+      "match": {
+        "method": "GET",
+        "host": "feedback.aliexpress.com",
+        "path": "/pc/searchEvaluation.do"
+      },
+      "response": {
+        "format": "json",
+        "contentType": "application/json",
+        "extract": "data.evaViewList",
+        "pick": [
+          "date=evalDate",
+          "score=buyerEval",
+          "country=buyerCountry",
+          "variant=skuInfo",
+          "text=buyerTranslationFeedback",
+          "text=buyerFeedback",
+          "images=images"
+        ]
+      },
+      "params": [
+        {
+          "name": "productId",
+          "type": "string",
+          "required": true,
+          "example": "1005006750448278",
+          "description": "Product id, from searchProducts or the item URL",
+          "pattern": "^\\d{6,20}$",
+          "hint": "digits only"
+        },
+        {
+          "name": "page",
+          "type": "string",
+          "required": false,
+          "example": "1",
+          "description": "Page number",
+          "default": "1",
+          "min": 1
+        },
+        {
+          "name": "filter",
+          "type": "string",
+          "required": false,
+          "example": "1",
+          "description": "all, 1-5 (stars), image (with photos), local (buyers in Australia)",
+          "default": "all",
+          "enum": [
+            "all",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "image",
+            "local",
+            "additional"
+          ]
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false,
+      "paging": {
+        "param": "page",
+        "total": "data.totalNum"
+      },
+      "checks": [
+        {
+          "args": {
+            "productId": "1005010124613431",
+            "page": "1",
+            "filter": "1"
+          },
+          "expect": "result",
+          "purpose": "one-star reviews only"
+        }
+      ]
+    },
+    {
+      "name": "getRatingSummary",
+      "description": "A product's average rating and how many reviews gave each number of stars.",
+      "request": {
+        "method": "GET",
+        "url": "https://feedback.aliexpress.com/pc/searchEvaluation.do?productId=1005006750448278&lang=en_US&country=AU&page=1&pageSize=20&filter=all&sort=complex_default",
+        "headers": {
+          "accept": "application/json",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "param": "productId",
+          "at": [
+            "query:productId"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://feedback.aliexpress.com/pc/searchEvaluation.do?productId={productId}&lang=en_US&country=AU&page=1&pageSize=20&filter=all&sort=complex_default"
+      },
+      "match": {
+        "method": "GET",
+        "host": "feedback.aliexpress.com",
+        "path": "/pc/searchEvaluation.do"
+      },
+      "response": {
+        "format": "json",
+        "contentType": "application/json",
+        "extract": "data.productEvaluationStatistic",
+        "pick": [
+          "average=evarageStar",
+          "total=totalNum",
+          "five=fiveStarNum",
+          "four=fourStarNum",
+          "three=threeStarNum",
+          "two=twoStarNum",
+          "one=oneStarNum"
+        ]
+      },
+      "params": [
+        {
+          "name": "productId",
+          "type": "string",
+          "required": true,
+          "example": "1005006750448278",
+          "description": "Product id, from searchProducts or the item URL",
+          "pattern": "^\\d{6,20}$",
+          "hint": "digits only"
+        }
+      ],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false,
+      "checks": [
+        {
+          "args": {
+            "productId": "1005010124613431"
+          },
+          "expect": "result"
+        }
+      ]
+    }
+  ],
+  "displayName": "AliExpress",
+  "description": "AliExpress, signed out, in AUD with delivery to Australia: search, product details, variants and reviews."
+}
